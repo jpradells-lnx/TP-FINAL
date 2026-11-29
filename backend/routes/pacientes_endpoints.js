@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseDni, parseId } from "../utils/validaciones.js";
-import { getPacientePorDni, getPacientePorId, getTurnosDePaciente, getPacienteLogin, crearPaciente } from "../db/queries.js";
+import { getPacientePorDni, getPacientePorId, getTurnosDePaciente, getPacienteLogin, crearPaciente, actualizarHistoriaClinica } from "../db/queries.js";
 
 const router = Router();
 
@@ -37,6 +37,31 @@ router.get("/:id/turnos", async (req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({ error: "No se pudieron obtener los turnos" });
+    }
+});
+
+router.patch("/:id/historia", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "Id invalido" });
+
+    const { historiaClinica } = req.body ?? {};
+    if (typeof historiaClinica !== "string") {
+        return res.status(400).json({ error: "Historia clínica inválida" });
+    }
+    const historiaLimpia = historiaClinica.trim() || null;
+    if (historiaLimpia && historiaLimpia.length > MAX_HISTORIA_CLINICA) {
+        return res.status(400).json({
+            error: `La historia clínica no puede superar los ${MAX_HISTORIA_CLINICA} caracteres`
+        });
+    }
+
+    try {
+        const paciente = await actualizarHistoriaClinica(id, historiaLimpia);
+        if (!paciente) return res.status(404).json({ error: "Paciente no encontrado" });
+        return res.json(paciente);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "No se pudo actualizar la historia clínica" });
     }
 });
 

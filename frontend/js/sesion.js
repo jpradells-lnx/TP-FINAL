@@ -2,11 +2,8 @@ function usuarioLoggeado() {
     return JSON.parse(localStorage.getItem("paciente"));
 }
 
-function crearModalLogin() {
-    const modal = document.createElement("dialog");
-    modal.id = "modalLogin";
-    modal.className = "modal-login tarjeta-registro";
-    modal.innerHTML = `
+function abrirModalLogin(alIniciar = () => { window.location.href = "personal.html"; }) {
+    const modal = abrirModal(`
         <h2>Iniciá sesión</h2>
         <form id="formLogin">
             <label for="dniLogin">DNI</label>
@@ -17,19 +14,12 @@ function crearModalLogin() {
                    placeholder="Ingresa tu contraseña" required>
             <p id="mensajeLogin" class="mensaje-turno error" role="status" hidden></p>
             <button type="submit" class="boton">Ingresar</button>
-            <button type="button" id="cancelarLogin" class="boton boton-secundario">Cancelar</button>
+            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
             <p class="modal-login-registro">¿No tenés cuenta? <a href="registro.html">Registrate</a></p>
         </form>
-    `;
-    document.body.appendChild(modal);
+    `, { clase: "modal-login tarjeta-registro" });
 
     const mensaje = modal.querySelector("#mensajeLogin");
-
-    modal.querySelector("#cancelarLogin").addEventListener("click", () => modal.close());
-
-    modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.close();
-    });
 
     modal.querySelector("#formLogin").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -50,7 +40,8 @@ function crearModalLogin() {
                 return;
             }
             localStorage.setItem("paciente", JSON.stringify(datos));
-            window.location.href = "personal.html";
+            modal.close();
+            alIniciar(datos);
         } catch (error) {
             mensaje.textContent = "No se pudo conectar con el servidor";
             mensaje.hidden = false;
@@ -66,18 +57,13 @@ if (linkYo) {
     linkYo.addEventListener("click", (e) => {
         if (usuarioLoggeado()) return;
         e.preventDefault();
-
-        const modal = document.getElementById("modalLogin") ?? crearModalLogin();
-        modal.querySelector("#formLogin").reset();
-        modal.querySelector("#mensajeLogin").hidden = true;
-        modal.showModal();
+        abrirModalLogin();
     });
 }
 
 const botonCerrar = document.getElementById("cerrarSesion");
 if(botonCerrar){
     botonCerrar.addEventListener("click", async () => {
-    console.log("Gola");
     localStorage.removeItem("paciente");
     window.location.href = "index.html";
     });
