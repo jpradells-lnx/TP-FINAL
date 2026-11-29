@@ -75,6 +75,7 @@ function agregarTurnoPaciente(contenedor, turno) {
     cardMedico.innerText = `${medico.nombre} ${medico.apellido}`;
 
     const cardEstado = document.createElement("p");
+    cardEstado.className = `estado-turno estado-${estado}`;
     cardEstado.innerText = estado;
 
     const detallesTurno = document.createElement("div");

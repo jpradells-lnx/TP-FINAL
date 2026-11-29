@@ -2,7 +2,7 @@
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>Turnos Medicos - Inicio</title>
+        <title>Turnos Medicos - Mi perfil</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
@@ -25,27 +25,62 @@
             </a>
         </div>
 
-        <div id="personal">
+        <div class="hero">
             <h1 id="pregunta">¿Cómo te sentís hoy?</h1>
+            <p class="hero-subtitulo">Acá tenés tus datos, tus turnos y tu historia clínica.</p>
+            <div class="hero-acciones">
+                <a class="panel-boton panel-boton-principal hero-boton" href="turnos.html">Sacá turno</a>
+                <a class="panel-boton hero-boton hero-boton-secundario" href="especialidades.html">Ver especialidades</a>
+            </div>
+        </div>
 
-            <div class="datos-paciente">
-                <p><strong>Nombre:</strong> <span id="datoNombre"></span></p>
-                <p><strong>Apellido:</strong> <span id="datoApellido"></span></p>
-                <p><strong>DNI:</strong> <span id="datoDni"></span></p>
-                <p><strong>Fecha de nacimiento:</strong> <span id="datoFechaNacimiento"></span></p>
-                <p><strong>Edad:</strong> <span id="datoEdad"></span></p>
-                <p><strong>N° de paciente:</strong> <span id="datoId"></span></p>
+        <div id="personal" class="contenido">
+            <div class="inicio-tarjeta">
+                <div class="inicio-tarjeta-encabezado">
+                    <h3>Mis datos</h3>
+                </div>
+                <div class="datos-paciente">
+                    <div class="panel-dato">
+                        <span class="panel-dato-etiqueta">Nombre</span>
+                        <span class="panel-dato-valor" id="datoNombre"></span>
+                    </div>
+                    <div class="panel-dato">
+                        <span class="panel-dato-etiqueta">Apellido</span>
+                        <span class="panel-dato-valor" id="datoApellido"></span>
+                    </div>
+                    <div class="panel-dato">
+                        <span class="panel-dato-etiqueta">DNI</span>
+                        <span class="panel-dato-valor" id="datoDni"></span>
+                    </div>
+                    <div class="panel-dato">
+                        <span class="panel-dato-etiqueta">Fecha de nacimiento</span>
+                        <span class="panel-dato-valor" id="datoFechaNacimiento"></span>
+                    </div>
+                    <div class="panel-dato">
+                        <span class="panel-dato-etiqueta">Edad</span>
+                        <span class="panel-dato-valor" id="datoEdad"></span>
+                    </div>
+                    <div class="panel-dato">
+                        <span class="panel-dato-etiqueta">N° de paciente</span>
+                        <span class="panel-dato-valor" id="datoId"></span>
+                    </div>
+                </div>
             </div>
 
-            <details>
-                <summary>Tus turnos</summary>
+            <div class="inicio-tarjeta">
+                <div class="inicio-tarjeta-encabezado encabezado-con-accion">
+                    <h3>Historia clínica</h3>
+                    <button id="editHistoria" class="boton-encabezado">+ Agregar</button>
+                </div>
+                <p id="historiaClinica"></p>
+            </div>
+
+            <div class="inicio-tarjeta tarjeta-completa">
+                <div class="inicio-tarjeta-encabezado">
+                    <h3>Tus turnos</h3>
+                </div>
                 <div id="turnosPaciente"></div>
-            </details>
-
-            <h2>Historia clínica <button id="editHistoria">Editar</button></h2>
-            <p id="historiaClinica"></p>
-
-            <p>¿Te sentís mal? <a href="turnos.html">Sacar turno</a></p>
+            </div>
         </div>
 
         <div class="footer">

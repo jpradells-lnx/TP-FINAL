@@ -1055,22 +1055,139 @@ input[type="number"] {
     font-weight: bold;
 }
 
-/*PERSONAL (solo layout, sin estilo visual)*/
+/*PERSONAL*/
+
+/* Las tarjetas del perfil tienen contenido para leer: no se levantan al pasar el mouse */
+#personal .inicio-tarjeta:hover {
+    transform: none;
+    box-shadow: 0 8px 20px rgba(23, 45, 123, 0.12);
+}
+
+.tarjeta-completa {
+    flex-basis: 100%;
+}
 
 .datos-paciente {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    padding: 22px 24px 26px;
+}
+
+.datos-paciente .panel-dato-valor {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.encabezado-con-accion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.boton-encabezado {
+    padding: 6px 16px;
+    border: 2px solid white;
+    border-radius: 999px;
+    background-color: transparent;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.boton-encabezado:hover {
+    background-color: white;
+    color: rgb(23, 45, 123);
+}
+
+#historiaClinica {
+    flex: 1;
+    margin: 22px 24px 26px;
+    padding: 14px 18px;
+    background-color: rgba(133, 157, 245, 0.12);
+    border-left: 4px solid rgb(36, 65, 169);
+    border-radius: 10px;
+    line-height: 1.6;
+    color: #243746;
+    /* Respeta los saltos de línea al ir agregando entradas */
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 #turnosPaciente {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    padding: 22px 24px 26px;
+    color: #5a6b8c;
 }
 
 #turnosPaciente .cardTurno {
     width: auto;
     cursor: default;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid rgba(36, 65, 169, 0.25);
+    text-align: left;
+    color: #243746;
+}
+
+#turnosPaciente .cardTurno:hover {
+    border-color: rgb(36, 65, 169);
+    box-shadow: 0 6px 14px rgba(23, 45, 123, 0.18);
+}
+
+#turnosPaciente .card-detallesTurno {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 14px;
+}
+
+#turnosPaciente .card-detallesTurno h2 {
+    margin: 0 0 4px;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgb(23, 45, 123), rgb(36, 65, 169));
+    color: white;
+    font-size: 18px;
+}
+
+#turnosPaciente .card-detallesTurno p {
+    margin: 0 14px;
+}
+
+#turnosPaciente .cardHora {
+    font-weight: bold;
+    color: rgb(23, 45, 123);
+}
+
+.estado-turno {
+    align-self: flex-start;
+    margin-top: 4px !important;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.estado-reservado {
+    background-color: #e6f6ea;
+    color: #1e6b34;
+}
+
+.estado-cancelado {
+    background-color: #fdeaea;
+    color: #a12626;
+}
+
+.estado-libre {
+    background-color: rgba(133, 157, 245, 0.12);
+    color: #2f3f7a;
 }
 
 .turno-pasado {
@@ -1097,11 +1214,6 @@ input[type="number"] {
     display: block;
     width: 24px;
     height: 24px;
-}
-
-/* Historia clínica: respeta los saltos de línea al ir agregando entradas */
-#historiaClinica {
-    white-space: pre-line;
 }
 
 #formHistoria {
