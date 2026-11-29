@@ -154,6 +154,15 @@ export async function getPacientePorId(id) {
     return result.rows[0];
 }
 
+export async function actualizarHistoriaClinica(id, historiaClinica) {
+    const result = await db.query(
+        `UPDATE pacientes SET historiaClinica = $2 WHERE id = $1
+         RETURNING id, historiaClinica AS "historiaClinica"`,
+        [id, historiaClinica]
+    );
+    return result.rows[0];
+}
+
 export async function crearEspecialidad({ nombre, descripcion, monto, duracion }) {
     const result = await db.query(`INSERT INTO especialidades 
         (nombre, descripcion, monto_consulta, duracion) 

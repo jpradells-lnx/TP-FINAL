@@ -1,6 +1,7 @@
 const paciente = usuarioLoggeado();
+const MAX_HISTORIA_CLINICA = 1000;
+let historiaActual = null;
 
-// Pone un texto en el elemento con ese id, si existe en la página
 function mostrar(id, texto) {
     const elemento = document.getElementById(id);
     if (elemento) elemento.textContent = texto;
@@ -23,6 +24,10 @@ function calcularEdad(fecha) {
     return edad;
 }
 
+function mostrarHistoria() {
+    mostrar("historiaClinica", historiaActual ?? "No tenés historia clínica cargada.");
+}
+
 async function cargarDatos() {
     try {
         const respuesta = await fetch(`${API_URL}/pacientes/${paciente.id}`);
@@ -40,14 +45,14 @@ async function cargarDatos() {
         mostrar("datoFechaNacimiento", formatearFecha(datos.fechaDeNacimiento));
         mostrar("datoEdad", `${calcularEdad(datos.fechaDeNacimiento)} años`);
         mostrar("datoId", datos.id);
-        mostrar("historiaClinica", datos.historiaClinica ?? "No tenés historia clínica cargada.");
+        historiaActual = datos.historiaClinica;
+        mostrarHistoria();
     } catch (error) {
         mostrar("pregunta", "No se pudo conectar con el servidor");
         console.error(error);
     }
 }
 
-// Arma una tarjeta de turno como las de turnos.html
 function agregarTurnoPaciente(contenedor, turno) {
     const { fecha, hora, estado, pasado, medico, especialidad } = turno;
 
@@ -105,13 +110,65 @@ async function cargarTurnos() {
     }
 }
 
-// Solo en personal.html (es la única página que tiene #pregunta)
 if (document.getElementById("pregunta")) {
     if (paciente) {
         cargarDatos();
         cargarTurnos();
     } else {
-        // Si entró escribiendo la URL sin estar loggeado, lo mandamos al inicio
         window.location.href = "index.html";
     }
+}
+
+const editButton = document.getElementById("editHistoria");
+if (editButton) {
+    editButton.addEventListener("click", () => {
+        const modal = abrirModal(`
+            <h2>Agregar a la historia clínica</h2>
+            <form id="formHistoria">
+                <textarea name="historia" id="textoHistoria" rows="5"
+                          placeholder="Escribí lo que querés agregar..." required></textarea>
+                <p id="mensajeHistoria" class="mensaje-turno error" role="status" hidden></p>
+                <button type="submit" class="boton">Agregar</button>
+                <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+            </form>
+        `, { clase: "modal-login tarjeta-registro" });
+
+        const mensaje = modal.querySelector("#mensajeHistoria");
+
+        modal.querySelector("#formHistoria").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            mensaje.hidden = true;
+
+            const nuevo = modal.querySelector("#textoHistoria").value.trim();
+            if (!nuevo) return;
+
+            const historiaNueva = historiaActual ? `${historiaActual}\n${nuevo}` : nuevo;
+            if (historiaNueva.length > MAX_HISTORIA_CLINICA) {
+                mensaje.textContent = `La historia clínica no puede superar los ${MAX_HISTORIA_CLINICA} caracteres`;
+                mensaje.hidden = false;
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`${API_URL}/pacientes/${paciente.id}/historia`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ historiaClinica: historiaNueva })
+                });
+                const datos = await respuesta.json().catch(() => ({}));
+                if (!respuesta.ok) {
+                    mensaje.textContent = datos.error ?? "No se pudo guardar la historia clínica";
+                    mensaje.hidden = false;
+                    return;
+                }
+                historiaActual = datos.historiaClinica;
+                mostrarHistoria();
+                modal.close();
+            } catch (error) {
+                mensaje.textContent = "No se pudo conectar con el servidor";
+                mensaje.hidden = false;
+                console.error(error);
+            }
+        });
+    });
 }

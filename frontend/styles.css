@@ -1005,6 +1005,18 @@ input[type="number"] {
 }
 /*MODAL LOGIN*/
 
+/* Modal genérico (js/modal.js) */
+.modal {
+    margin: auto;
+    max-width: 95%;
+    max-height: 90vh;
+    box-sizing: border-box;
+}
+
+.modal::backdrop {
+    background-color: rgba(10, 20, 60, 0.55);
+}
+
 .modal-login {
     margin: auto;
     padding-bottom: 24px;
@@ -1085,4 +1097,22 @@ input[type="number"] {
     display: block;
     width: 24px;
     height: 24px;
+}
+
+/* Historia clínica: respeta los saltos de línea al ir agregando entradas */
+#historiaClinica {
+    white-space: pre-line;
+}
+
+#formHistoria {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#formHistoria textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    font: inherit;
 }
