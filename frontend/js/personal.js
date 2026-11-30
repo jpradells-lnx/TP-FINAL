@@ -54,7 +54,7 @@ async function cargarDatos() {
 }
 
 function agregarTurnoPaciente(contenedor, turno) {
-    const { fecha, hora, estado, pasado, medico, especialidad } = turno;
+    const { id, fecha, hora, estado, pasado, medico, especialidad } = turno;
 
     const cardTurno = document.createElement("div");
     cardTurno.className = "cardTurno";
@@ -77,11 +77,36 @@ function agregarTurnoPaciente(contenedor, turno) {
     const cardEstado = document.createElement("p");
     cardEstado.className = `estado-turno estado-${estado}`;
     cardEstado.innerText = estado;
-
+    
     const detallesTurno = document.createElement("div");
     detallesTurno.className = "card-detallesTurno";
-    detallesTurno.append(cardFecha, cardHora, cardEspecialidad, cardMedico, cardEstado);
+   
+    const contenedorEstado = document.createElement("div");
+    contenedorEstado.className = "contenedor-estado";
+    contenedorEstado.appendChild(cardEstado);
 
+    if (!pasado && estado === "reservado") {
+        const botonEliminar = document.createElement("button");
+        botonEliminar.innerText = "Cancelar Turno";
+        botonEliminar.className = "boton-cancelar";
+        botonEliminar.type = "button";
+
+        botonEliminar.addEventListener("click", async () => {
+        
+        const cancelado = await eliminarTurno(id);
+
+        if (cancelado) {
+        cardEstado.innerText = "cancelado";
+        cardEstado.className = "estado-turno estado-cancelado";
+        cardTurno.classList.add("turno-pasado");
+        botonEliminar.remove();
+    }
+});
+
+        contenedorEstado.appendChild(botonEliminar);
+    }
+
+    detallesTurno.append(cardFecha, cardHora, cardEspecialidad, cardMedico, contenedorEstado);
     cardTurno.append(detallesTurno);
     contenedor.appendChild(cardTurno);
 }
@@ -172,4 +197,26 @@ if (editButton) {
             }
         });
     });
+}
+
+async function eliminarTurno(idTurno) {
+    try {
+        const respuesta = await fetch(`${API_URL}/pacientes/${idTurno}/turnos`, {
+            method: "PATCH"
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            alert(datos.error);
+            return false;
+        }
+
+        return true;
+
+    } catch (err) {
+        console.error(err);
+        alert("No se pudo cancelar el turno");
+        return false;
+    }
 }

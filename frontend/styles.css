@@ -1166,12 +1166,12 @@ input[type="number"] {
 }
 
 .estado-turno {
-    align-self: flex-start;
-    margin-top: 4px !important;
-    padding: 3px 12px;
+    margin: 0 !important;
+    padding: 5px 8px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
     text-transform: capitalize;
 }
 
@@ -1196,6 +1196,37 @@ input[type="number"] {
     pointer-events: none;
 }
 
+.boton-cancelar {
+    margin: 0;
+    padding: 5px 5px;
+    border: 1px solid #a12626;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #fdeaea;
+    color: #a12626;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.boton-cancelar:hover {
+    background-color: #f8cccc;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(161, 38, 38, 0.15);
+}
+
+.contenedor-estado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 0 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
 /*ICONO DE PERFIL (Yo)*/
 
 .navbar .link-yo {
