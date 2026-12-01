@@ -170,3 +170,9 @@ export async function crearEspecialidad({ nombre, descripcion, monto, duracion }
         [nombre, descripcion, monto, duracion]);
     return result.rows[0];
 }
+
+
+export async function eliminarTurno({idTurno}){
+    const result = await db.query(`UPDATE turnos SET estado = 'cancelado' WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
+    return result.rows[0];
+}

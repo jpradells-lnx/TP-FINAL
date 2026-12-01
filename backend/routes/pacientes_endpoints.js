@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseDni, parseId } from "../utils/validaciones.js";
-import { getPacientePorDni, getPacientePorId, getTurnosDePaciente, getPacienteLogin, crearPaciente, actualizarHistoriaClinica } from "../db/queries.js";
+import { getPacientePorDni, getPacientePorId, getTurnosDePaciente, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, eliminarTurno } from "../db/queries.js";
 
 const router = Router();
 
@@ -166,5 +166,23 @@ router.post("/", async (req, res) => {
         return res.status(500).json({ error: "No se pudo registrar al paciente" });
     }
 });
+
+router.patch("/turnos/:id", async (req,res)=>{
+    const idTurno = parseId(req.params.id);
+
+    if (idTurno === null) {
+        return res.status(400).json({ error: "ID inválido" });
+    }
+    
+    const turnoEliminado = await eliminarTurno({idTurno});
+    if (!turnoEliminado) {
+        const error = "Error eliminando el turno";
+        return res.status(409).json({ error });
+    }
+
+    return res.status(200).json({
+        mensaje: "Turno cancelado correctamente"
+    });
+})
 
 export default router;

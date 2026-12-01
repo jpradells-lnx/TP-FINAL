@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseId, parseDni } from "../utils/validaciones.js";
-import { getPacientePorDni, reservarTurno } from "../db/queries.js";
+import { getPacientePorDni, reservarTurno} from "../db/queries.js";
 
 const router = Router();
 
@@ -38,7 +38,6 @@ router.post("/", async (req, res) => {
                 : "No hay turnos disponibles para esta especialidad";
         return res.status(409).json({ error });
     }
-
     res.status(201).json({ ...reservado, paciente });
 });
 
