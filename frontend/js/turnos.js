@@ -107,6 +107,20 @@ formTurno.addEventListener("submit", (event) => {
 });
 
 async function iniciar() {
+    const paciente = usuarioLoggeado();
+
+    if (!paciente) {
+        botonPedir.disabled = true;
+        mostrarMensajeSacarTurno(
+            "Debés iniciar sesión para sacar un turno.",
+            "error"
+        );
+        return;
+    }
+
+    inputDni.value = paciente.dni;
+    inputDni.readOnly = true;
+
     const idEspecialidad = sessionStorage.getItem("especialidad");
     sessionStorage.removeItem("especialidad");
 
@@ -172,7 +186,7 @@ async function cargarTurnoMedico(idMedico) {
     mostrarMensajeTurnos("Cargando turnos...");
 
     try {
-        const respuesta = await fetch(`${API_URL}/medicos/${idMedico}/turnos?estado=libre`);
+        const respuesta = await fetch(`${API_URL}/medicos/${idMedico}/turnos`);
         if (!respuesta.ok) throw new Error("Error " + respuesta.status);
 
         const turnos = await respuesta.json();
@@ -229,7 +243,9 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
         );
 
         // Refresca la lista para que el turno reservado deje de aparecer
-        if (selectMedico.value) cargarTurnoMedico(selectMedico.value);
+        if (selectMedico.value) {
+        await cargarTurnoMedico(selectMedico.value);
+}
     } catch (err) {
         mostrarMensajeSacarTurno("No se pudo conectar con el servidor.", "error");
         console.error(err);

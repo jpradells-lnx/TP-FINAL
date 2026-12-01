@@ -59,7 +59,7 @@ function agregarTurnoPaciente(contenedor, turno) {
     const cardTurno = document.createElement("div");
     cardTurno.className = "cardTurno";
     // Los turnos que ya pasaron (o cancelados) se muestran desactivados
-    if (pasado || estado === "cancelado") cardTurno.classList.add("turno-pasado");
+    if (pasado) cardTurno.classList.add("turno-pasado");
 
     const cardFecha = document.createElement("h2");
     cardFecha.innerText = formatearFecha(fecha);
@@ -92,17 +92,14 @@ function agregarTurnoPaciente(contenedor, turno) {
         botonEliminar.type = "button";
 
         botonEliminar.addEventListener("click", async () => {
-        
         const cancelado = await eliminarTurno(id);
 
         if (cancelado) {
         cardEstado.innerText = "cancelado";
         cardEstado.className = "estado-turno estado-cancelado";
-        cardTurno.classList.add("turno-pasado");
         botonEliminar.remove();
-    }
-});
-
+        }
+    });
         contenedorEstado.appendChild(botonEliminar);
     }
 
@@ -201,7 +198,7 @@ if (editButton) {
 
 async function eliminarTurno(idTurno) {
     try {
-        const respuesta = await fetch(`${API_URL}/pacientes/${idTurno}/turnos`, {
+        const respuesta = await fetch(`${API_URL}/pacientes/turnos/${idTurno}`, {
             method: "PATCH"
         });
 

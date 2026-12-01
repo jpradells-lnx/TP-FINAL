@@ -1259,3 +1259,9 @@ input[type="number"] {
     resize: vertical;
     font: inherit;
 }
+
+#dniPaciente[readonly] {
+    background-color: #f0f1f3;
+    color: #555;
+    cursor: not-allowed;
+}

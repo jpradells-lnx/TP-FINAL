@@ -17,18 +17,16 @@ router.get("/", async (req, res) => {
 
 router.get("/:id/turnos", async (req, res) => {
     const idMedico = parseId(req.params.id);
-    if (idMedico === null) return res.status(400).json({ error: "ID de médico inválido" });
 
-    const { estado } = req.query;
-    if (estado !== undefined && !ESTADOS_TURNO.includes(estado)) {
-        return res.status(400).json({ error: `Estado inválido. Valores posibles: ${ESTADOS_TURNO.join(", ")}` });
+    if (idMedico === null) {
+        return res.status(400).json({ error: "ID de médico inválido" });
     }
 
     if (!(await existeMedico(idMedico))) {
         return res.status(404).json({ error: "Médico no encontrado" });
     }
 
-    res.json(await getTurnosDeMedico(idMedico, estado));
+    res.json(await getTurnosDeMedico(idMedico));
 });
 
 export default router;
