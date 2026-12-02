@@ -51,7 +51,7 @@ export async function existeMedico(id) {
     return result.rowCount > 0;
 }
 
-export async function getTurnosDeMedico(idMedico, estado) {
+export async function getTurnosDeMedico(idMedico) {
     const result = await db.query(`
         SELECT
             t.id,
@@ -60,9 +60,9 @@ export async function getTurnosDeMedico(idMedico, estado) {
             t.estado
         FROM turnos t
         WHERE t.medicoAsociado = $1
-          AND ($2::VARCHAR IS NULL OR t.estado = $2)
+        AND (t.estado = 'libre' OR t.estado = 'cancelado')
         ORDER BY t.fecha, t.hora`,
-        [idMedico, estado ?? null]
+        [idMedico]
     );
     return result.rows;
 }
@@ -81,7 +81,7 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
             SELECT t.id
             FROM turnos t
             JOIN medicos m ON m.id = t.medicoAsociado
-            WHERE t.estado = 'libre'
+            WHERE (t.estado = 'libre' OR t.estado = 'cancelado')
               AND m.especialidad = $2
               AND ($3::INT IS NULL OR m.id = $3)
               AND ($4::INT IS NULL OR t.id = $4)
@@ -173,6 +173,6 @@ export async function crearEspecialidad({ nombre, descripcion, monto, duracion }
 
 
 export async function eliminarTurno({idTurno}){
-    const result = await db.query(`UPDATE turnos SET estado = 'cancelado' WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
+    const result = await db.query(`UPDATE turnos SET estado = 'cancelado', pacienteAsociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }
