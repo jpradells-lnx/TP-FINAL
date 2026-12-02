@@ -2,31 +2,52 @@ const contenedorEspecialidades = document.getElementById("especialidades");
 const dialogoAgregar = document.getElementById("dialogo-esp");
 const formAgregar = document.getElementById("form-esp");
 
+let idEditando = null;
+
 document.getElementById("agregar").addEventListener("click", () => {
+    idEditando = null;
+    formAgregar.reset();
     dialogoAgregar.showModal();
 });
 document.getElementById("cancelar").addEventListener("click", () => {
+    idEditando = null;
     dialogoAgregar.close();
 });
 
 formAgregar.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const datos = Object.fromEntries(new FormData(formAgregar))
-    const respuesta = await fetch(`${API_URL}/especialidades`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos),
-    });
+    const datos = Object.fromEntries(new FormData(formAgregar));
+    const editando = idEditando !== null;
+
+    const respuesta = await fetch(
+        editando ? `${API_URL}/especialidades/${idEditando}` : `${API_URL}/especialidades`,
+        {
+            method: editando ? "PATCH" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos),
+        }
+    );
     if (!respuesta.ok) {
-        alert("No se pudo agregar la especialidad");
+        alert(editando ? "No se pudo editar la especialidad" : "No se pudo agregar la especialidad");
         return;
     }
-    const nuevaEspecialidad = await respuesta.json();
-    console.log(nuevaEspecialidad);
+    const especialidad = await respuesta.json();
     formAgregar.reset();
     dialogoAgregar.close();
-    agregarEspecialidad(nuevaEspecialidad);
+    idEditando = null;
+
+    if (editando) actualizarCard(especialidad);
+    else agregarEspecialidad(especialidad);
 });
+
+function abrirEdicion(esp) {
+    idEditando = esp.id;
+    formAgregar.elements.nombre.value = esp.nombre;
+    formAgregar.elements.descripcion.value = esp.descripcion;
+    formAgregar.elements.monto.value = esp.monto_consulta;
+    formAgregar.elements.duracion.value = esp.duracion;
+    dialogoAgregar.showModal();
+}
 
 let panelAbierto = null;
 let cardAbierta = null;
@@ -215,6 +236,13 @@ function agregarEspecialidad(especialidad) {
             alert(err.message);
         }})
 
+    const editarEspecialidad = document.createElement("button");
+    editarEspecialidad.className = "panel-boton panel-boton-editar";
+    editarEspecialidad.innerText = "Editar especialidad";
+    editarEspecialidad.addEventListener("click", () => {
+    abrirEdicion({ id, nombre, descripcion, monto_consulta, duracion });
+    });
+
     const encabezado = document.createElement("div");
     encabezado.className = "panel-encabezado";
 
@@ -244,7 +272,7 @@ function agregarEspecialidad(especialidad) {
 
     const acciones = document.createElement("div");
     acciones.className = "panel-acciones";
-    acciones.append(eliminarEspecialidad, sacarTurno);
+    acciones.append(eliminarEspecialidad, sacarTurno, editarEspecialidad);
 
     detalles.append(encabezado, cuerpo, acciones);
 
@@ -272,6 +300,17 @@ async function cargarEspecialidades() {
         contenedorEspecialidades.replaceChildren(crearParrafo("No se pudieron cargar las especialidades."));
         console.error(err);
     }
+}
+
+function actualizarCard(especialidad) {
+    cerrarPanel();
+    const espVieja = document.getElementById(`especialidad-${especialidad.id}`);
+    const siguiente = espVieja.nextElementSibling;
+    espVieja.remove();
+
+    agregarEspecialidad(especialidad);                      // la crea al final del contenedor
+    const espNueva = contenedorEspecialidades.lastElementChild;
+    contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
 }
 
 cargarEspecialidades();
