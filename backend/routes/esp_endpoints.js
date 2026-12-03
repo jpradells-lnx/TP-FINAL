@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseId, validarEspecialidad } from "../utils/validaciones.js";
-import { getEspecialidades, getEspecialidad, borrarEspecialidad, crearEspecialidad } from "../db/queries.js";
+import { getEspecialidades, getEspecialidad, borrarEspecialidad, crearEspecialidad, actualizarEspecialidad } from "../db/queries.js";
 
 const router = Router();
 
@@ -39,6 +39,24 @@ router.post("/", async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({error: "Error al crear especialidad"});
+    }
+});
+
+router.patch("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID de especialidad inválido" });
+
+    const { nombre, descripcion, monto, duracion } = req.body;
+    const datos = validarEspecialidad(nombre, descripcion, monto, duracion);
+    if (!datos) return res.status(400).json({ error: "Datos invalidos" });
+
+    try {
+        const actualizada = await actualizarEspecialidad(id, datos);
+        if (!actualizada) return res.status(404).json({ error: "Especialidad no encontrada" });
+        res.json(await getEspecialidad(id));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Error al editar especialidad" });
     }
 });
 

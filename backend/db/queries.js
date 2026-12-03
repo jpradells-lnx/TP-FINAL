@@ -176,3 +176,14 @@ export async function eliminarTurno({idTurno}){
     const result = await db.query(`UPDATE turnos SET estado = 'cancelado', pacienteAsociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }
+
+export async function actualizarEspecialidad(id, { nombre, descripcion, monto, duracion }) {
+    const { rows } = await db.query(
+        `UPDATE especialidades
+         SET nombre = $1, descripcion = $2, monto_consulta = $3, duracion = $4
+         WHERE id = $5
+         RETURNING *`,
+        [nombre, descripcion, monto, duracion, id]
+    );
+    return rows[0];
+}
