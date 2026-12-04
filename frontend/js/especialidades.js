@@ -1,5 +1,11 @@
+// #region Estado
 const contenedorEspecialidades = document.getElementById("especialidades");
 
+let panelAbierto = null;
+let cardAbierta = null;
+// #endregion
+
+// #region Formularios agregar / editar
 function abrirFormEspecialidad(esp = null) {
     const editando = esp !== null;
 
@@ -70,11 +76,133 @@ function abrirFormEspecialidad(esp = null) {
     });
 }
 
-document.getElementById("agregar").addEventListener("click", () => abrirFormEspecialidad());
+// med: { id, nombre, apellido, especialidad, fechaDeNacimiento, mail } al editar, null al agregar
+async function abrirFormMedicos(med = null) {
+    const editando = med !== null;
 
-let panelAbierto = null;
-let cardAbierta = null;
+    const modal = abrirModal(`
+        <h2>${editando ? "Editar médico" : "Agregar médico"}</h2>
+        <form id="form-med">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" maxlength="50"
+                placeholder="Nombre del médico" required>
 
+            <label for="apellido">Apellido</label>
+            <input id="apellido" name="apellido" type="text" maxlength="50"
+                placeholder="Apellido del médico" required>
+
+            <label for="fechaDeNacimiento">Fecha de nacimiento</label>
+            <input id="fechaDeNacimiento" name="fechaDeNacimiento" type="date" required>
+
+            <label for="especialidad">Especialidad</label>
+            <select id="especialidad" name="especialidad" required disabled>
+                <option value="">Cargando especialidades...</option>
+            </select>
+
+            <label for="mail">Mail (opcional)</label>
+            <input id="mail" name="mail" type="email" maxlength="50"
+                placeholder="medico@turnosmedicos.com">
+
+            <p id="mensaje-med" class="mensaje-turno error" role="status" hidden></p>
+            <button type="submit" class="boton">${editando ? "Guardar cambios" : "Agregar"}</button>
+            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+        </form>
+    `, { clase: "modal-login tarjeta-registro" });
+
+    const form = modal.querySelector("#form-med");
+    const mensaje = modal.querySelector("#mensaje-med");
+    const selectEsp = form.elements.especialidad;
+
+    // No se puede nacer en el futuro
+    form.elements.fechaDeNacimiento.max = new Date().toISOString().slice(0, 10);
+
+    if (editando) {
+        form.elements.nombre.value = med.nombre;
+        form.elements.apellido.value = med.apellido;
+        form.elements.fechaDeNacimiento.value = med.fechaDeNacimiento;
+        form.elements.mail.value = med.mail ?? "";
+    }
+
+    function mostrarError(texto) {
+        mensaje.textContent = texto;
+        mensaje.hidden = false;
+    }
+
+    try {
+        const respuesta = await fetch(`${API_URL}/especialidades`);
+        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+        const especialidades = await respuesta.json();
+
+        selectEsp.replaceChildren(new Option("Elegí una especialidad", ""));
+        especialidades.forEach((esp) => selectEsp.append(new Option(esp.nombre, esp.id)));
+        if (editando && med.especialidad) selectEsp.value = med.especialidad;
+        selectEsp.disabled = false;
+    } catch (error) {
+        selectEsp.replaceChildren(new Option("No se pudieron cargar", ""));
+        mostrarError("No se pudieron cargar las especialidades");
+        console.error(error);
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        mensaje.hidden = true;
+        const datos = Object.fromEntries(new FormData(form));
+
+        try {
+            const respuesta = await fetch(
+                editando ? `${API_URL}/medicos/${med.id}` : `${API_URL}/medicos`,
+                {
+                    method: editando ? "PATCH" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(datos),
+                }
+            );
+            if (!respuesta.ok) {
+                mostrarError(editando ? "No se pudo editar el médico" : "No se pudo agregar el médico");
+                return;
+            }
+            const medico = await respuesta.json();
+            modal.close();
+
+            // Se actualizan las cards afectadas: la nueva especialidad y, si cambió, la anterior
+            const afectadas = new Set([medico.especialidad]);
+            if (editando && med.especialidad) afectadas.add(med.especialidad);
+            afectadas.forEach(refrescarEspecialidad);
+        } catch (error) {
+            mostrarError("No se pudo conectar con el servidor");
+            console.error(error);
+        }
+    });
+}
+
+// Pide los datos completos del médico (fecha, mail) y abre el form para editarlo
+async function editarMedico(idMedico) {
+    try {
+        const respuesta = await fetch(`${API_URL}/medicos/${idMedico}`);
+        if (!respuesta.ok) throw new Error("No se pudo cargar el médico");
+        abrirFormMedicos(await respuesta.json());
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function eliminarMedico(medico, idEspecialidad) {
+    const confirmado = confirm(
+        `¿Eliminar a Dr/a. ${medico.nombre} ${medico.apellido}? También se borran sus turnos.`
+    );
+    if (!confirmado) return;
+
+    try {
+        const respuesta = await fetch(`${API_URL}/medicos/${medico.id}`, { method: "DELETE" });
+        if (!respuesta.ok) throw new Error("No se pudo eliminar el médico");
+        refrescarEspecialidad(idEspecialidad);
+    } catch (err) {
+        alert(err.message);
+    }
+}
+// #endregion
+
+// #region Panel de detalles
 function cerrarPanel() {
     if (panelAbierto) panelAbierto.remove();
     if (cardAbierta) cardAbierta.classList.remove("card-seleccionada");
@@ -118,15 +246,9 @@ function abrirPanel(card, detalles) {
 
     panelAbierto.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+// #endregion
 
-window.addEventListener("resize", ubicarPanel);
-
-document.addEventListener("click", (event) => {
-    if (!panelAbierto) return;
-    if (event.target.closest(".panel-detalles, .card")) return;
-    cerrarPanel();
-});
-
+// #region Helpers de DOM
 function crearParrafo(texto) {
     const p = document.createElement("p");
     p.innerText = texto;
@@ -185,7 +307,7 @@ function crearDato(etiqueta, valor) {
     return dato;
 }
 
-function crearMedicos(medicos) {
+function crearMedicos(medicos, idEspecialidad) {
     const bloque = document.createElement("div");
     bloque.className = "panel-dato";
 
@@ -214,13 +336,33 @@ function crearMedicos(medicos) {
         const nombreMedico = document.createElement("span");
         nombreMedico.innerText = `Dr/a. ${m.nombre} ${m.apellido}`;
 
-        li.append(avatar, nombreMedico);
+        const acciones = document.createElement("span");
+        acciones.className = "medico-acciones";
+
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "medico-boton";
+        editar.innerText = "✎";
+        editar.title = "Editar médico";
+        editar.addEventListener("click", () => editarMedico(m.id));
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "medico-boton medico-boton-eliminar";
+        eliminar.innerText = "✕";
+        eliminar.title = "Eliminar médico";
+        eliminar.addEventListener("click", () => eliminarMedico(m, idEspecialidad));
+
+        acciones.append(editar, eliminar);
+        li.append(avatar, nombreMedico, acciones);
         lista.append(li);
     });
     bloque.append(lista);
     return bloque;
 }
+// #endregion
 
+// #region Cards de especialidades
 function agregarEspecialidad(especialidad) {
     const { id, nombre, descripcion, monto_consulta, duracion } = especialidad;
     const medicos = especialidad.medicos ?? especialidad.medicosdisponibles ?? [];
@@ -288,7 +430,7 @@ function agregarEspecialidad(especialidad) {
     datos.append(
         crearDato("Consulta", `$${Number(monto_consulta).toLocaleString("es-AR")}`),
         crearDato("Duración", `${duracion} min`),
-        crearMedicos(medicos)
+        crearMedicos(medicos, id)
     );
 
     cuerpo.append(crearDescripcion(descripcion), datos);
@@ -305,6 +447,36 @@ function agregarEspecialidad(especialidad) {
     contenedorEspecialidades.appendChild(card);
 }
 
+function actualizarCard(especialidad) {
+    const espVieja = document.getElementById(`especialidad-${especialidad.id}`);
+    if (!espVieja) return;
+
+    const estabaAbierta = espVieja === cardAbierta;
+    cerrarPanel();
+    const siguiente = espVieja.nextElementSibling;
+    espVieja.remove();
+
+    agregarEspecialidad(especialidad);                      // la crea al final del contenedor
+    const espNueva = contenedorEspecialidades.lastElementChild;
+    contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
+
+    // Si su panel estaba abierto, se vuelve a abrir con los datos nuevos
+    if (estabaAbierta) espNueva.querySelector(".card-name").click();
+}
+
+// Vuelve a pedir una especialidad a la API y redibuja su card (por ejemplo, al cambiar sus médicos)
+async function refrescarEspecialidad(id) {
+    try {
+        const respuesta = await fetch(`${API_URL}/especialidades/${id}`);
+        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+        actualizarCard(await respuesta.json());
+    } catch (err) {
+        console.error(err);
+    }
+}
+// #endregion
+
+// #region Carga desde la API
 async function cargarEspecialidades() {
     try {
         const respuesta = await fetch(`${API_URL}/especialidades`);
@@ -324,16 +496,19 @@ async function cargarEspecialidades() {
         console.error(err);
     }
 }
+// #endregion
 
-function actualizarCard(especialidad) {
+// #region Inicialización
+document.getElementById("agregarEsp").addEventListener("click", () => abrirFormEspecialidad());
+document.getElementById("agregarMed").addEventListener("click", () => abrirFormMedicos());
+
+window.addEventListener("resize", ubicarPanel);
+
+document.addEventListener("click", (event) => {
+    if (!panelAbierto) return;
+    if (event.target.closest(".panel-detalles, .card")) return;
     cerrarPanel();
-    const espVieja = document.getElementById(`especialidad-${especialidad.id}`);
-    const siguiente = espVieja.nextElementSibling;
-    espVieja.remove();
-
-    agregarEspecialidad(especialidad);                      // la crea al final del contenedor
-    const espNueva = contenedorEspecialidades.lastElementChild;
-    contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
-}
+});
 
 cargarEspecialidades();
+// #endregion

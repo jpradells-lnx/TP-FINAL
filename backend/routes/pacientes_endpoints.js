@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { parseDni, parseId } from "../utils/validaciones.js";
-import { getPacientePorDni, getPacientePorId, getTurnosDePaciente, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, eliminarTurno } from "../db/queries.js";
+import { getPacientePorDni, getPacientePorId, getPacienteLogin, crearPaciente, actualizarHistoriaClinica } from "../db/queries/pacientes_query.js";
+import { getTurnosDePaciente, eliminarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
