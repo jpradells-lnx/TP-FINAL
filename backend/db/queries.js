@@ -1,4 +1,5 @@
 import { db } from "./pool.js";
+import bcrypt from "bcryptjs";
 
 const SELECT_ESPECIALIDAD = `
     SELECT
@@ -106,20 +107,29 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
 
 
 export async function crearPaciente({dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica}){
+    const hash = await bcrypt.hash(contra, 10);
+    
     const result = await db.query(`INSERT INTO pacientes 
         (dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica) VALUES ($1,$2,$3,$4,$5,$6)
         RETURNING id, dni, nombre, apellido`,
-        [dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica ?? null]);
+        [dni, hash, nombre, apellido, fechaDeNacimiento, historiaClinica ?? null]);
         return result.rows[0];
 }
 
 // Devuelve el paciente si el DNI y la contraseña coinciden, o undefined si no
 export async function getPacienteLogin(dni, contra) {
     const result = await db.query(
-        "SELECT id, dni, nombre, apellido FROM pacientes WHERE dni = $1 AND contra = $2 LIMIT 1",
-        [dni, contra]
+        "SELECT id, dni, nombre, apellido, contra FROM pacientes WHERE dni = $1 LIMIT 1",
+        [dni]
     );
-    return result.rows[0];
+    const paciente = result.rows[0];
+    if (!paciente) return undefined;
+
+    const coincide = await bcrypt.compare(contra, paciente.contra);
+    if (!coincide) return undefined;
+
+    const {contra: _, ...datos } = paciente;
+    return datos;
 }
 
 // Turnos de un paciente con médico y especialidad. "pasado" es true si la fecha y hora ya pasaron.

@@ -5,7 +5,7 @@ import medicosRouter from "./routes/medicos_endpoints.js";
 import reservasRouter from "./routes/reservas_endpoints.js";
 import pacientesRouter from "./routes/pacientes_endpoints.js";
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || process.env.BACKEND_PORT || 3000;
 
 app.use(cors());
 app.use(express.json());

@@ -336,8 +336,7 @@ body {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
     background-color: white;
 }
-.form-contenedor h3,
-#dialogo-esp h2 {
+.form-contenedor h3 {
     font-family: 'Poppins', sans-serif;
     font-size: 23px;
     font-weight: 600;
@@ -351,30 +350,19 @@ body {
     margin: 0 -30px 25px;
 }
 
-#dialogo-esp h2 {
-    margin: 0;
-}
-
-#form-turno,
-#form-esp {
+#form-turno {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-#form-esp {
-    padding: 30px;
-}
-
-#form-turno label,
-#form-esp label {
+#form-turno label {
     font-weight: bold;
     margin-top: 10px;
 }
 
 #form-turno select,
-#form-turno input,
-#form-esp input {
+#form-turno input {
     width: 100%;
     height: 44px;
     box-sizing: border-box;
@@ -393,8 +381,7 @@ body {
 }
 
 #form-turno select:focus,
-#form-turno input:focus,
-#form-esp input:focus {
+#form-turno input:focus {
     outline: none;
     border-color: rgb(133, 157, 245);
     box-shadow: 0 0 0 3px rgba(133, 157, 245, 0.5);
@@ -958,51 +945,6 @@ input[type="number"] {
     width: auto;
 }
 
-#dialogo-esp {
-    width: 520px;
-    max-width: 95%;
-    max-height: 90vh;
-    box-sizing: border-box;
-    margin: auto;
-    padding: 0;
-    border: 2px solid #263da3;
-    border-radius: 16px;
-    background-color: white;
-    overflow: auto;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-#dialogo-esp h2 {
-    margin: 0;
-    padding: 20px;
-}
-
-#form-esp {
-    padding: 25px 30px 30px;
-}
-
-#dialogo-esp::backdrop {
-    background-color: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(2px);
-}
-
-#cancelar {
-    background-color: transparent;
-    border: 2px solid rgb(23, 45, 123);
-    color: rgb(23, 45, 123);
-    border-radius: 999px;
-    height: 44px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background-color 0.3s ease;
-}
-
-#cancelar:hover {
-    background-color: #e9edf5;
-}
 /*MODAL LOGIN*/
 
 /* Modal genérico (js/modal.js) */
@@ -1020,6 +962,8 @@ input[type="number"] {
 .modal-login {
     margin: auto;
     padding-bottom: 24px;
+    /* .modal pone max-width: 95% y pisa el de .tarjeta-registro, así que se vuelve a limitar acá */
+    max-width: 520px;
 }
 
 .modal-login::backdrop {
