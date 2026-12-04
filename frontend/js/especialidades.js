@@ -448,14 +448,20 @@ function agregarEspecialidad(especialidad) {
 }
 
 function actualizarCard(especialidad) {
-    cerrarPanel();
     const espVieja = document.getElementById(`especialidad-${especialidad.id}`);
+    if (!espVieja) return;
+
+    const estabaAbierta = espVieja === cardAbierta;
+    cerrarPanel();
     const siguiente = espVieja.nextElementSibling;
     espVieja.remove();
 
     agregarEspecialidad(especialidad);                      // la crea al final del contenedor
     const espNueva = contenedorEspecialidades.lastElementChild;
     contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
+
+    // Si su panel estaba abierto, se vuelve a abrir con los datos nuevos
+    if (estabaAbierta) espNueva.querySelector(".card-name").click();
 }
 
 // Vuelve a pedir una especialidad a la API y redibuja su card (por ejemplo, al cambiar sus médicos)
