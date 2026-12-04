@@ -1,3 +1,7 @@
+const esPanelAdmin =
+    document.getElementById("panelAdmin") !== null &&
+    usuarioLoggeado()?.rol === "admin";
+
 const contenedorEspecialidades = document.getElementById("especialidades");
 
 function abrirFormEspecialidad(esp = null) {
@@ -70,7 +74,11 @@ function abrirFormEspecialidad(esp = null) {
     });
 }
 
-document.getElementById("agregar").addEventListener("click", () => abrirFormEspecialidad());
+const botonAgregar = document.getElementById("agregar");
+
+if (botonAgregar && esPanelAdmin) {
+    botonAgregar.addEventListener("click", () => abrirFormEspecialidad());
+}
 
 let panelAbierto = null;
 let cardAbierta = null;
@@ -293,9 +301,14 @@ function agregarEspecialidad(especialidad) {
 
     cuerpo.append(crearDescripcion(descripcion), datos);
 
-    const acciones = document.createElement("div");
-    acciones.className = "panel-acciones";
-    acciones.append(eliminarEspecialidad, sacarTurno, editarEspecialidad);
+  const acciones = document.createElement("div");
+acciones.className = "panel-acciones";
+
+if (esPanelAdmin) {
+    acciones.append(eliminarEspecialidad, editarEspecialidad);
+} else {
+    acciones.append(sacarTurno);
+}
 
     detalles.append(encabezado, cuerpo, acciones);
 

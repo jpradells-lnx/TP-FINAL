@@ -39,9 +39,17 @@ function abrirModalLogin(alIniciar = () => { window.location.href = "personal.ht
                 mensaje.hidden = false;
                 return;
             }
-            localStorage.setItem("paciente", JSON.stringify(datos));
+           localStorage.setItem("paciente", JSON.stringify(datos));
             modal.close();
-            alIniciar(datos);
+
+            console.log("Rol recibido:", datos.rol);
+
+
+            if (datos.rol === "admin") {
+                window.location.href = "admin.html";
+            } else {
+                alIniciar(datos);
+            }
         } catch (error) {
             mensaje.textContent = "No se pudo conectar con el servidor";
             mensaje.hidden = false;
@@ -53,18 +61,38 @@ function abrirModalLogin(alIniciar = () => { window.location.href = "personal.ht
 }
 
 const linkYo = document.getElementById("linkYo");
+
 if (linkYo) {
     linkYo.addEventListener("click", (e) => {
-        if (usuarioLoggeado()) return;
+        const usuario = usuarioLoggeado();
+
+        if (usuario?.rol === "admin") {
+            e.preventDefault();
+            window.location.href = "admin.html";
+            return;
+        }
+
+        if (usuario) return;
+
         e.preventDefault();
         abrirModalLogin();
     });
 }
 
 const botonCerrar = document.getElementById("cerrarSesion");
-if(botonCerrar){
-    botonCerrar.addEventListener("click", async () => {
-    localStorage.removeItem("paciente");
-    window.location.href = "index.html";
+
+if (botonCerrar) {
+    botonCerrar.addEventListener("click", () => {
+        localStorage.removeItem("paciente");
+        window.location.href = "index.html";
     });
+}
+
+//para que solo admin navuegue por admin.html
+const usuarioActual = usuarioLoggeado();
+
+if (usuarioActual?.rol === "admin" &&
+    !window.location.pathname.endsWith("/admin.html")) {
+
+    window.location.replace("admin.html");
 }

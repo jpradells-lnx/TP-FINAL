@@ -5,7 +5,9 @@ contra VARCHAR(60) NOT NULL,
 nombre VARCHAR(50) NOT NULL,
 apellido VARCHAR(50) NOT NULL,
 fechaDeNacimiento DATE NOT NULL,
-historiaClinica VARCHAR(1000)
+historiaClinica VARCHAR(1000),
+rol VARCHAR(20) NOT NULL DEFAULT 'paciente'
+    CHECK (rol IN ('paciente', 'admin'))
 );
 
 CREATE TABLE especialidades (
