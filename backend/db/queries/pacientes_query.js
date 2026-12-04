@@ -1,5 +1,4 @@
 import { db } from "../pool.js";
-import bcrypt from "bcryptjs";
 
 export async function getPacientePorId(id) {
     const result = await db.query(
@@ -26,21 +25,22 @@ export async function getPacienteLogin(dni, contra) {
     const paciente = result.rows[0];
     if (!paciente) return undefined;
 
-    const coincide = await bcrypt.compare(contra, paciente.contra);
-    if (!coincide) return undefined;
+    if (contra !== paciente.contra) return undefined;
 
     const {contra: _, ...datos } = paciente;
     return datos;
 }
 
-export async function crearPaciente({dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica}){
-    const hash = await bcrypt.hash(contra, 10);
-    
-    const result = await db.query(`INSERT INTO pacientes 
-        (dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica) VALUES ($1,$2,$3,$4,$5,$6)
+export async function crearPaciente({dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica}) {
+    const result = await db.query(
+        `INSERT INTO pacientes 
+        (dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica) 
+        VALUES ($1,$2,$3,$4,$5,$6)
         RETURNING id, dni, nombre, apellido`,
-        [dni, hash, nombre, apellido, fechaDeNacimiento, historiaClinica ?? null]);
-        return result.rows[0];
+        [dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica ?? null]
+    );
+
+    return result.rows[0];
 }
 
 export async function actualizarHistoriaClinica(id, historiaClinica) {
