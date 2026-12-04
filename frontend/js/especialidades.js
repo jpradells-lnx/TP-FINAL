@@ -1,53 +1,76 @@
 const contenedorEspecialidades = document.getElementById("especialidades");
-const dialogoAgregar = document.getElementById("dialogo-esp");
-const formAgregar = document.getElementById("form-esp");
 
-let idEditando = null;
+function abrirFormEspecialidad(esp = null) {
+    const editando = esp !== null;
 
-document.getElementById("agregar").addEventListener("click", () => {
-    idEditando = null;
-    formAgregar.reset();
-    dialogoAgregar.showModal();
-});
-document.getElementById("cancelar").addEventListener("click", () => {
-    idEditando = null;
-    dialogoAgregar.close();
-});
+    const modal = abrirModal(`
+        <h2>${editando ? "Editar especialidad" : "Agregar especialidad"}</h2>
+        <form id="form-esp">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text"
+                placeholder="Nombre de la especialidad" required>
 
-formAgregar.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const datos = Object.fromEntries(new FormData(formAgregar));
-    const editando = idEditando !== null;
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="5"
+                placeholder="Descripción de la especialidad" required></textarea>
 
-    const respuesta = await fetch(
-        editando ? `${API_URL}/especialidades/${idEditando}` : `${API_URL}/especialidades`,
-        {
-            method: editando ? "PATCH" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datos),
-        }
-    );
-    if (!respuesta.ok) {
-        alert(editando ? "No se pudo editar la especialidad" : "No se pudo agregar la especialidad");
-        return;
+            <label for="monto">Monto de la consulta</label>
+            <input id="monto" name="monto" type="number" min="0"
+                placeholder="Monto en pesos" required>
+
+            <label for="duracion">Duración</label>
+            <input id="duracion" name="duracion" type="number" min="10"
+                placeholder="Duración en minutos" required>
+
+            <p id="mensaje-esp" class="mensaje-turno error" role="status" hidden></p>
+            <button type="submit" class="boton">${editando ? "Guardar cambios" : "Agregar"}</button>
+            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+        </form>
+    `, { clase: "modal-login tarjeta-registro" });
+
+    const form = modal.querySelector("#form-esp");
+    const mensaje = modal.querySelector("#mensaje-esp");
+
+    if (editando) {
+        form.elements.nombre.value = esp.nombre;
+        form.elements.descripcion.value = esp.descripcion ?? "";
+        form.elements.monto.value = esp.monto_consulta;
+        form.elements.duracion.value = esp.duracion;
     }
-    const especialidad = await respuesta.json();
-    formAgregar.reset();
-    dialogoAgregar.close();
-    idEditando = null;
 
-    if (editando) actualizarCard(especialidad);
-    else agregarEspecialidad(especialidad);
-});
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        mensaje.hidden = true;
+        const datos = Object.fromEntries(new FormData(form));
 
-function abrirEdicion(esp) {
-    idEditando = esp.id;
-    formAgregar.elements.nombre.value = esp.nombre;
-    formAgregar.elements.descripcion.value = esp.descripcion;
-    formAgregar.elements.monto.value = esp.monto_consulta;
-    formAgregar.elements.duracion.value = esp.duracion;
-    dialogoAgregar.showModal();
+        try {
+            const respuesta = await fetch(
+                editando ? `${API_URL}/especialidades/${esp.id}` : `${API_URL}/especialidades`,
+                {
+                    method: editando ? "PATCH" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(datos),
+                }
+            );
+            if (!respuesta.ok) {
+                mensaje.textContent = editando ? "No se pudo editar la especialidad" : "No se pudo agregar la especialidad";
+                mensaje.hidden = false;
+                return;
+            }
+            const especialidad = await respuesta.json();
+            modal.close();
+
+            if (editando) actualizarCard(especialidad);
+            else agregarEspecialidad(especialidad);
+        } catch (error) {
+            mensaje.textContent = "No se pudo conectar con el servidor";
+            mensaje.hidden = false;
+            console.error(error);
+        }
+    });
 }
+
+document.getElementById("agregar").addEventListener("click", () => abrirFormEspecialidad());
 
 let panelAbierto = null;
 let cardAbierta = null;
@@ -240,7 +263,7 @@ function agregarEspecialidad(especialidad) {
     editarEspecialidad.className = "panel-boton panel-boton-editar";
     editarEspecialidad.innerText = "Editar especialidad";
     editarEspecialidad.addEventListener("click", () => {
-    abrirEdicion({ id, nombre, descripcion, monto_consulta, duracion });
+        abrirFormEspecialidad({ id, nombre, descripcion, monto_consulta, duracion });
     });
 
     const encabezado = document.createElement("div");

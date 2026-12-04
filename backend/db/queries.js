@@ -125,7 +125,7 @@ export async function getPacienteLogin(dni, contra) {
     const paciente = result.rows[0];
     if (!paciente) return undefined;
 
-    const coincide = bcrypt.compare(contra, paciente.contra);
+    const coincide = await bcrypt.compare(contra, paciente.contra);
     if (!coincide) return undefined;
 
     const {contra: _, ...datos } = paciente;
