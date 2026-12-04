@@ -852,7 +852,8 @@ input[type="number"] {
 }
 
 .tarjeta-registro input,
-.tarjeta-registro textarea {
+.tarjeta-registro textarea,
+.tarjeta-registro select {
     width: 100%;
     padding: 12px;
     margin-bottom: 16px;
@@ -871,7 +872,8 @@ input[type="number"] {
 }
 
 .tarjeta-registro input:focus,
-.tarjeta-registro textarea:focus {
+.tarjeta-registro textarea:focus,
+.tarjeta-registro select:focus {
     outline: none;
     box-shadow: 0 0 0 3px rgba(133, 157, 245, 0.4);
 }

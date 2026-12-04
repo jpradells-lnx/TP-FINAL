@@ -5,7 +5,7 @@ let panelAbierto = null;
 let cardAbierta = null;
 // #endregion
 
-// #region Formulario agregar / editar
+// #region Formularios agregar / editar
 function abrirFormEspecialidad(esp = null) {
     const editando = esp !== null;
 
@@ -71,6 +71,105 @@ function abrirFormEspecialidad(esp = null) {
         } catch (error) {
             mensaje.textContent = "No se pudo conectar con el servidor";
             mensaje.hidden = false;
+            console.error(error);
+        }
+    });
+}
+
+// med: { id, nombre, apellido, especialidad, fechaDeNacimiento, mail } al editar, null al agregar
+async function abrirFormMedicos(med = null) {
+    const editando = med !== null;
+
+    const modal = abrirModal(`
+        <h2>${editando ? "Editar médico" : "Agregar médico"}</h2>
+        <form id="form-med">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" maxlength="50"
+                placeholder="Nombre del médico" required>
+
+            <label for="apellido">Apellido</label>
+            <input id="apellido" name="apellido" type="text" maxlength="50"
+                placeholder="Apellido del médico" required>
+
+            <label for="fechaDeNacimiento">Fecha de nacimiento</label>
+            <input id="fechaDeNacimiento" name="fechaDeNacimiento" type="date" required>
+
+            <label for="especialidad">Especialidad</label>
+            <select id="especialidad" name="especialidad" required disabled>
+                <option value="">Cargando especialidades...</option>
+            </select>
+
+            <label for="mail">Mail (opcional)</label>
+            <input id="mail" name="mail" type="email" maxlength="50"
+                placeholder="medico@turnosmedicos.com">
+
+            <p id="mensaje-med" class="mensaje-turno error" role="status" hidden></p>
+            <button type="submit" class="boton">${editando ? "Guardar cambios" : "Agregar"}</button>
+            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+        </form>
+    `, { clase: "modal-login tarjeta-registro" });
+
+    const form = modal.querySelector("#form-med");
+    const mensaje = modal.querySelector("#mensaje-med");
+    const selectEsp = form.elements.especialidad;
+
+    // No se puede nacer en el futuro
+    form.elements.fechaDeNacimiento.max = new Date().toISOString().slice(0, 10);
+
+    if (editando) {
+        form.elements.nombre.value = med.nombre;
+        form.elements.apellido.value = med.apellido;
+        form.elements.fechaDeNacimiento.value = med.fechaDeNacimiento;
+        form.elements.mail.value = med.mail ?? "";
+    }
+
+    function mostrarError(texto) {
+        mensaje.textContent = texto;
+        mensaje.hidden = false;
+    }
+
+    try {
+        const respuesta = await fetch(`${API_URL}/especialidades`);
+        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+        const especialidades = await respuesta.json();
+
+        selectEsp.replaceChildren(new Option("Elegí una especialidad", ""));
+        especialidades.forEach((esp) => selectEsp.append(new Option(esp.nombre, esp.id)));
+        if (editando && med.especialidad) selectEsp.value = med.especialidad;
+        selectEsp.disabled = false;
+    } catch (error) {
+        selectEsp.replaceChildren(new Option("No se pudieron cargar", ""));
+        mostrarError("No se pudieron cargar las especialidades");
+        console.error(error);
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        mensaje.hidden = true;
+        const datos = Object.fromEntries(new FormData(form));
+
+        try {
+            const respuesta = await fetch(
+                editando ? `${API_URL}/medicos/${med.id}` : `${API_URL}/medicos`,
+                {
+                    method: editando ? "PATCH" : "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(datos),
+                }
+            );
+            if (!respuesta.ok) {
+                mostrarError(editando ? "No se pudo editar el médico" : "No se pudo agregar el médico");
+                return;
+            }
+            const medico = await respuesta.json();
+            modal.close();
+
+            // Se actualizan las cards afectadas: la nueva especialidad y, si cambió, la anterior
+            const afectadas = new Set([medico.especialidad]);
+            if (editando && med.especialidad) afectadas.add(med.especialidad);
+            afectadas.forEach(refrescarEspecialidad);
+        } catch (error) {
+            mostrarError("No se pudo conectar con el servidor");
             console.error(error);
         }
     });
@@ -314,6 +413,17 @@ function actualizarCard(especialidad) {
     const espNueva = contenedorEspecialidades.lastElementChild;
     contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
 }
+
+// Vuelve a pedir una especialidad a la API y redibuja su card (por ejemplo, al cambiar sus médicos)
+async function refrescarEspecialidad(id) {
+    try {
+        const respuesta = await fetch(`${API_URL}/especialidades/${id}`);
+        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
+        actualizarCard(await respuesta.json());
+    } catch (err) {
+        console.error(err);
+    }
+}
 // #endregion
 
 // #region Carga desde la API
@@ -340,6 +450,7 @@ async function cargarEspecialidades() {
 
 // #region Inicialización
 document.getElementById("agregarEsp").addEventListener("click", () => abrirFormEspecialidad());
+document.getElementById("agregarMed").addEventListener("click", () => abrirFormMedicos());
 
 window.addEventListener("resize", ubicarPanel);
 
@@ -350,4 +461,6 @@ document.addEventListener("click", (event) => {
 });
 
 cargarEspecialidades();
+
+document.getElementById("agregarMed").addEventListener("click", () => abrirFormMedicos());
 // #endregion
