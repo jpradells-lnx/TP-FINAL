@@ -130,6 +130,10 @@ Los endpoints de turnos están repartidos entre varias rutas (`/api/reservas`, `
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
 | GET | `/api/medicos?especialidad=:id` | Lista los médicos de una especialidad |
+| GET | `/api/medicos/:id` | Devuelve un médico |
+| POST | `/api/medicos` | Crea un médico (`nombre`, `apellido`, `especialidad`, `fechaDeNacimiento`, `mail` opcional) |
+| PATCH | `/api/medicos/:id` | Edita un médico (mismos campos que el POST) |
+| DELETE | `/api/medicos/:id` | Elimina un médico y sus turnos |
 
 ### Especialidades
 
