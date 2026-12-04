@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseId, validarEspecialidad } from "../utils/validaciones.js";
-import { getEspecialidades, getEspecialidad, borrarEspecialidad, crearEspecialidad, actualizarEspecialidad } from "../db/queries.js";
+import { getEspecialidades, getEspecialidad, borrarEspecialidad, crearEspecialidad, actualizarEspecialidad } from "../db/queries/especialidades_query.js";
 
 const router = Router();
 

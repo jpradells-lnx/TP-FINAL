@@ -657,6 +657,39 @@ input[type="number"] {
     font-weight: bold;
 }
 
+.medico-acciones {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.medico-boton {
+    width: 30px;
+    height: 30px;
+    border: 2px solid rgb(23, 45, 123);
+    border-radius: 50%;
+    background-color: white;
+    color: rgb(23, 45, 123);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.medico-boton:hover {
+    background-color: rgb(23, 45, 123);
+    color: white;
+}
+
+.medico-boton-eliminar {
+    border-color: #a12626;
+    color: #a12626;
+}
+
+.medico-boton-eliminar:hover {
+    background-color: #a12626;
+    color: white;
+}
+
 .sin-medicos {
     align-self: flex-start;
     padding: 4px 12px;
@@ -852,7 +885,8 @@ input[type="number"] {
 }
 
 .tarjeta-registro input,
-.tarjeta-registro textarea {
+.tarjeta-registro textarea,
+.tarjeta-registro select {
     width: 100%;
     padding: 12px;
     margin-bottom: 16px;
@@ -871,7 +905,8 @@ input[type="number"] {
 }
 
 .tarjeta-registro input:focus,
-.tarjeta-registro textarea:focus {
+.tarjeta-registro textarea:focus,
+.tarjeta-registro select:focus {
     outline: none;
     box-shadow: 0 0 0 3px rgba(133, 157, 245, 0.4);
 }
@@ -938,11 +973,14 @@ input[type="number"] {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-#agregar {
+.contenedor-agregar .boton {
     margin: 0;
     width: auto;
+    white-space: nowrap;
 }
 
 /*MODAL LOGIN*/
