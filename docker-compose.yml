@@ -25,7 +25,7 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       DB_NAME: ${POSTGRES_DB}
     ports:
-      - "3000:3000"
+      - "${BACKEND_PORT}:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -35,6 +35,6 @@ services:
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
     ports:
-      - "8080:80"
+      - "${FRONTEND_PORT}:80"
 volumes:
   pg_data:
