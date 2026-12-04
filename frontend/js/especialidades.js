@@ -174,6 +174,32 @@ async function abrirFormMedicos(med = null) {
         }
     });
 }
+
+// Pide los datos completos del médico (fecha, mail) y abre el form para editarlo
+async function editarMedico(idMedico) {
+    try {
+        const respuesta = await fetch(`${API_URL}/medicos/${idMedico}`);
+        if (!respuesta.ok) throw new Error("No se pudo cargar el médico");
+        abrirFormMedicos(await respuesta.json());
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function eliminarMedico(medico, idEspecialidad) {
+    const confirmado = confirm(
+        `¿Eliminar a Dr/a. ${medico.nombre} ${medico.apellido}? También se borran sus turnos.`
+    );
+    if (!confirmado) return;
+
+    try {
+        const respuesta = await fetch(`${API_URL}/medicos/${medico.id}`, { method: "DELETE" });
+        if (!respuesta.ok) throw new Error("No se pudo eliminar el médico");
+        refrescarEspecialidad(idEspecialidad);
+    } catch (err) {
+        alert(err.message);
+    }
+}
 // #endregion
 
 // #region Panel de detalles
@@ -281,7 +307,7 @@ function crearDato(etiqueta, valor) {
     return dato;
 }
 
-function crearMedicos(medicos) {
+function crearMedicos(medicos, idEspecialidad) {
     const bloque = document.createElement("div");
     bloque.className = "panel-dato";
 
@@ -310,7 +336,25 @@ function crearMedicos(medicos) {
         const nombreMedico = document.createElement("span");
         nombreMedico.innerText = `Dr/a. ${m.nombre} ${m.apellido}`;
 
-        li.append(avatar, nombreMedico);
+        const acciones = document.createElement("span");
+        acciones.className = "medico-acciones";
+
+        const editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "medico-boton";
+        editar.innerText = "✎";
+        editar.title = "Editar médico";
+        editar.addEventListener("click", () => editarMedico(m.id));
+
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "medico-boton medico-boton-eliminar";
+        eliminar.innerText = "✕";
+        eliminar.title = "Eliminar médico";
+        eliminar.addEventListener("click", () => eliminarMedico(m, idEspecialidad));
+
+        acciones.append(editar, eliminar);
+        li.append(avatar, nombreMedico, acciones);
         lista.append(li);
     });
     bloque.append(lista);
@@ -386,7 +430,7 @@ function agregarEspecialidad(especialidad) {
     datos.append(
         crearDato("Consulta", `$${Number(monto_consulta).toLocaleString("es-AR")}`),
         crearDato("Duración", `${duracion} min`),
-        crearMedicos(medicos)
+        crearMedicos(medicos, id)
     );
 
     cuerpo.append(crearDescripcion(descripcion), datos);
