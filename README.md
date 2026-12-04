@@ -103,11 +103,11 @@ La primera vez que se crea la base se cargan `backend/db/schemas.sql` (las tabla
 
 ## Endpoints
 
-Todos empiezan con `/api` y devuelven JSON.
-
-Los endpoints de turnos están repartidos entre varias rutas (`/api/reservas`, `/api/medicos` y `/api/pacientes`), pero acá se agrupan juntos.
+Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo de `backend/routes/` donde se definen.
 
 ### Pacientes
+
+`backend/routes/pacientes_endpoints.js`
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
@@ -115,17 +115,12 @@ Los endpoints de turnos están repartidos entre varias rutas (`/api/reservas`, `
 | POST | `/api/pacientes/login` | Inicia sesión (`dni`, `contra`) |
 | GET | `/api/pacientes/:id` | Devuelve los datos de un paciente |
 | PATCH | `/api/pacientes/:id/historia` | Modifica la historia clínica (`historiaClinica`) |
-
-### Turnos
-
-| Método | Ruta | Qué hace |
-| --- | --- | --- |
-| GET | `/api/medicos/:id/turnos` | Lista los turnos de un médico |
 | GET | `/api/pacientes/:id/turnos` | Lista los turnos de un paciente |
-| POST | `/api/reservas` | Reserva un turno (`dni`, `especialidad`, `medico`, `turno`) |
-| PATCH | `/api/pacientes/turnos/:id` | Cancela un turno |
+| PATCH | `/api/pacientes/turnos/:id` | Cancela un turno reservado |
 
 ### Médicos
+
+`backend/routes/medicos_endpoints.js`
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
@@ -134,8 +129,11 @@ Los endpoints de turnos están repartidos entre varias rutas (`/api/reservas`, `
 | POST | `/api/medicos` | Crea un médico (`nombre`, `apellido`, `especialidad`, `fechaDeNacimiento`, `mail` opcional) |
 | PATCH | `/api/medicos/:id` | Edita un médico (mismos campos que el POST) |
 | DELETE | `/api/medicos/:id` | Elimina un médico y sus turnos |
+| GET | `/api/medicos/:id/turnos` | Lista los turnos disponibles (libres o cancelados) de un médico |
 
 ### Especialidades
+
+`backend/routes/esp_endpoints.js`
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
@@ -144,6 +142,14 @@ Los endpoints de turnos están repartidos entre varias rutas (`/api/reservas`, `
 | POST | `/api/especialidades` | Crea una especialidad (`nombre`, `descripcion`, `monto`, `duracion`) |
 | PATCH | `/api/especialidades/:id` | Modifica una especialidad (mismos campos) |
 | DELETE | `/api/especialidades/:id` | Borra una especialidad |
+
+### Reservas
+
+`backend/routes/reservas_endpoints.js`
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| POST | `/api/reservas` | Reserva un turno (`dni`, `especialidad`, `medico` opcional, `turno` opcional) |
 
 ## Estructura
 
