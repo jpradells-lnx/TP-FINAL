@@ -4,6 +4,8 @@ Trabajo práctico final de la materia Introducción al Desarrollo de Software (c
 
 Sistema para sacar turnos médicos: los pacientes se registran, inician sesión, eligen especialidad y reservan o cancelan turnos.
 
+El sistema también admite administradores, que pueden modificar las especialidades y los médicos.
+
 ## Cómo levantar todo
 
 Desde la raíz del repo, copiá el archivo de ejemplo de variables de entorno y cambiá la contraseña (`POSTGRES_PASSWORD`):
@@ -31,16 +33,27 @@ docker compose down -v
 
 Eso borra el volumen con los datos, y la próxima vez se vuelven a crear las tablas y los datos iniciales.
 
-## Alternativa: levantar el back en local
+## Levantar cada parte por separado
 
-Si preferís correr el backend en tu máquina (por ejemplo, para usar `npm run dev` y que se reinicie al guardar), también necesitás el `.env` en la raíz. Después levantá solo la base:
+En todos los casos necesitás el `.env` en la raíz (ver arriba).
+
+### Base de datos
 
 ```bash
-cp .env.example .env
 docker compose up db -d
 ```
 
-Después, en otra terminal:
+Queda en `localhost:5432`, con el usuario, la contraseña y el nombre de base del `.env`. Para frenarla: `docker compose stop db`.
+
+### Backend
+
+Con Docker (si la base no está levantada, la levanta también):
+
+```bash
+docker compose up --build backend
+```
+
+O en tu máquina, por ejemplo para usar `npm run dev` y que se reinicie al guardar (con la base ya levantada):
 
 ```bash
 cd backend
@@ -50,4 +63,16 @@ npm run dev
 
 `npm run dev` lee el `.env` de la raíz (hace falta Node 20.6 o más nuevo).
 
-El back queda en [http://localhost:3000/api](http://localhost:3000/api). El front lo podés abrir con Live Server, o también con `docker compose up frontend`.
+En los dos casos el back queda en [http://localhost:3000/api](http://localhost:3000/api).
+
+### Frontend
+
+Con Docker:
+
+```bash
+docker compose up frontend
+```
+
+Queda en [http://localhost:8080](http://localhost:8080). También podés abrir la carpeta `frontend` con Live Server.
+
+El front le pega al back en `http://localhost:3000/api` (configurado en `frontend/js/config.js`), así que el backend tiene que estar levantado.
