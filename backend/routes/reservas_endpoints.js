@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { parseId, parseDni } from "../utils/validaciones.js";
-import { getPacientePorDni, reservarTurno} from "../db/queries.js";
+import { getPacientePorDni } from "../db/queries/pacientes_query.js";
+import { reservarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
 

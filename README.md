@@ -167,7 +167,11 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
 │   │   └── reservas_endpoints.js
 │   ├── db/
 │   │   ├── pool.js        # conexión a Postgres
-│   │   ├── queries.js     # consultas SQL
+│   │   ├── queries/       # consultas SQL, un archivo por entidad
+│   │   │   ├── especialidades_query.js
+│   │   │   ├── medicos_query.js
+│   │   │   ├── pacientes_query.js
+│   │   │   └── turnos_query.js
 │   │   ├── schemas.sql    # tablas
 │   │   └── seeds.sql      # datos iniciales
 │   └── utils/
