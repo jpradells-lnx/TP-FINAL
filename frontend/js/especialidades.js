@@ -1,5 +1,11 @@
+// #region Estado
 const contenedorEspecialidades = document.getElementById("especialidades");
 
+let panelAbierto = null;
+let cardAbierta = null;
+// #endregion
+
+// #region Formulario agregar / editar
 function abrirFormEspecialidad(esp = null) {
     const editando = esp !== null;
 
@@ -69,12 +75,9 @@ function abrirFormEspecialidad(esp = null) {
         }
     });
 }
+// #endregion
 
-document.getElementById("agregar").addEventListener("click", () => abrirFormEspecialidad());
-
-let panelAbierto = null;
-let cardAbierta = null;
-
+// #region Panel de detalles
 function cerrarPanel() {
     if (panelAbierto) panelAbierto.remove();
     if (cardAbierta) cardAbierta.classList.remove("card-seleccionada");
@@ -118,15 +121,9 @@ function abrirPanel(card, detalles) {
 
     panelAbierto.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+// #endregion
 
-window.addEventListener("resize", ubicarPanel);
-
-document.addEventListener("click", (event) => {
-    if (!panelAbierto) return;
-    if (event.target.closest(".panel-detalles, .card")) return;
-    cerrarPanel();
-});
-
+// #region Helpers de DOM
 function crearParrafo(texto) {
     const p = document.createElement("p");
     p.innerText = texto;
@@ -220,7 +217,9 @@ function crearMedicos(medicos) {
     bloque.append(lista);
     return bloque;
 }
+// #endregion
 
+// #region Cards de especialidades
 function agregarEspecialidad(especialidad) {
     const { id, nombre, descripcion, monto_consulta, duracion } = especialidad;
     const medicos = especialidad.medicos ?? especialidad.medicosdisponibles ?? [];
@@ -305,6 +304,19 @@ function agregarEspecialidad(especialidad) {
     contenedorEspecialidades.appendChild(card);
 }
 
+function actualizarCard(especialidad) {
+    cerrarPanel();
+    const espVieja = document.getElementById(`especialidad-${especialidad.id}`);
+    const siguiente = espVieja.nextElementSibling;
+    espVieja.remove();
+
+    agregarEspecialidad(especialidad);                      // la crea al final del contenedor
+    const espNueva = contenedorEspecialidades.lastElementChild;
+    contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
+}
+// #endregion
+
+// #region Carga desde la API
 async function cargarEspecialidades() {
     try {
         const respuesta = await fetch(`${API_URL}/especialidades`);
@@ -324,16 +336,18 @@ async function cargarEspecialidades() {
         console.error(err);
     }
 }
+// #endregion
 
-function actualizarCard(especialidad) {
+// #region Inicialización
+document.getElementById("agregar").addEventListener("click", () => abrirFormEspecialidad());
+
+window.addEventListener("resize", ubicarPanel);
+
+document.addEventListener("click", (event) => {
+    if (!panelAbierto) return;
+    if (event.target.closest(".panel-detalles, .card")) return;
     cerrarPanel();
-    const espVieja = document.getElementById(`especialidad-${especialidad.id}`);
-    const siguiente = espVieja.nextElementSibling;
-    espVieja.remove();
-
-    agregarEspecialidad(especialidad);                      // la crea al final del contenedor
-    const espNueva = contenedorEspecialidades.lastElementChild;
-    contenedorEspecialidades.insertBefore(espNueva, siguiente); // la vuelve a su lugar
-}
+});
 
 cargarEspecialidades();
+// #endregion
