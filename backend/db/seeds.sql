@@ -47,6 +47,9 @@ INSERT INTO pacientes (dni, contra, nombre, apellido, fechaDeNacimiento, histori
 (39111444, 'joaquin123', 'Joaquín', 'Sánchez', '1998-02-27', 'Migrañas frecuentes.'),
 (50222111, 'emma123', 'Emma', 'Paz', '2018-04-05', 'Control de crecimiento.');
 
+INSERT INTO pacientes (dni, contra, nombre, apellido,fechaDeNacimiento, historiaClinica, rol)
+VALUES (99999999, 'admin1', 'Administrador', 'Sistema','1990-01-01', NULL, 'admin');
+
 -- TURNOS (fechas futuras, sin repetir médico + fecha + hora)
 INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUES
 ('09:00', '2026-11-23', 'reservado', 1, 1),

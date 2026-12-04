@@ -20,7 +20,7 @@ export async function getPacientePorDni(dni) {
 // Devuelve el paciente si el DNI y la contraseña coinciden, o undefined si no
 export async function getPacienteLogin(dni, contra) {
     const result = await db.query(
-        "SELECT id, dni, nombre, apellido, contra FROM pacientes WHERE dni = $1 LIMIT 1",
+        "SELECT id, dni, nombre, apellido, contra, rol FROM pacientes WHERE dni = $1 LIMIT 1",
         [dni]
     );
     const paciente = result.rows[0];

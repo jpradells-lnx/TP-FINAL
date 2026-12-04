@@ -1,3 +1,7 @@
+const esPanelAdmin =
+    document.getElementById("panelAdmin") !== null &&
+    usuarioLoggeado()?.rol === "admin";
+
 // #region Estado
 const contenedorEspecialidades = document.getElementById("especialidades");
 
@@ -76,6 +80,11 @@ function abrirFormEspecialidad(esp = null) {
     });
 }
 
+const botonAgregar = document.getElementById("agregar");
+
+if (botonAgregar && esPanelAdmin) {
+    botonAgregar.addEventListener("click", () => abrirFormEspecialidad());
+}
 // med: { id, nombre, apellido, especialidad, fechaDeNacimiento, mail } al editar, null al agregar
 async function abrirFormMedicos(med = null) {
     const editando = med !== null;
@@ -353,9 +362,12 @@ function crearMedicos(medicos, idEspecialidad) {
         eliminar.title = "Eliminar médico";
         eliminar.addEventListener("click", () => eliminarMedico(m, idEspecialidad));
 
-        acciones.append(editar, eliminar);
-        li.append(avatar, nombreMedico, acciones);
-        lista.append(li);
+        li.append(avatar, nombreMedico);
+
+    if (esPanelAdmin) {
+    acciones.append(editar, eliminar);
+    li.append(acciones);
+    }
     });
     bloque.append(lista);
     return bloque;
@@ -435,9 +447,14 @@ function agregarEspecialidad(especialidad) {
 
     cuerpo.append(crearDescripcion(descripcion), datos);
 
-    const acciones = document.createElement("div");
-    acciones.className = "panel-acciones";
-    acciones.append(eliminarEspecialidad, sacarTurno, editarEspecialidad);
+  const acciones = document.createElement("div");
+acciones.className = "panel-acciones";
+
+if (esPanelAdmin) {
+    acciones.append(eliminarEspecialidad, editarEspecialidad);
+} else {
+    acciones.append(sacarTurno);
+}
 
     detalles.append(encabezado, cuerpo, acciones);
 
@@ -499,9 +516,10 @@ async function cargarEspecialidades() {
 // #endregion
 
 // #region Inicialización
-document.getElementById("agregarEsp").addEventListener("click", () => abrirFormEspecialidad());
-document.getElementById("agregarMed").addEventListener("click", () => abrirFormMedicos());
-
+if (esPanelAdmin) {
+    document.getElementById("agregarEsp")?.addEventListener("click", () => abrirFormEspecialidad());
+    document.getElementById("agregarMed")?.addEventListener("click", () => abrirFormMedicos());
+}
 window.addEventListener("resize", ubicarPanel);
 
 document.addEventListener("click", (event) => {
