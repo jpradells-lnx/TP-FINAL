@@ -973,11 +973,14 @@ input[type="number"] {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-#agregar {
+.contenedor-agregar .boton {
     margin: 0;
     width: auto;
+    white-space: nowrap;
 }
 
 /*MODAL LOGIN*/
