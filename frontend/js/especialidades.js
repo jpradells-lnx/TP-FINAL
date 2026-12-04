@@ -339,7 +339,7 @@ async function cargarEspecialidades() {
 // #endregion
 
 // #region Inicialización
-document.getElementById("agregar").addEventListener("click", () => abrirFormEspecialidad());
+document.getElementById("agregarEsp").addEventListener("click", () => abrirFormEspecialidad());
 
 window.addEventListener("resize", ubicarPanel);
 
