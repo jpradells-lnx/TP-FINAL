@@ -1,6 +1,9 @@
 import { Router } from "express";
-import { parseId, ESTADOS_TURNO } from "../utils/validaciones.js";
-import { getMedicosPorEspecialidad, existeEspecialidad, existeMedico, getTurnosDeMedico } from "../db/queries.js";
+import { parseId, validarMedico } from "../utils/validaciones.js";
+import {
+    getMedicosPorEspecialidad, existeEspecialidad, existeMedico, getTurnosDeMedico,
+    getMedico, crearMedico, actualizarMedico, borrarMedico,
+} from "../db/queries.js";
 
 const router = Router();
 
@@ -27,6 +30,56 @@ router.get("/:id/turnos", async (req, res) => {
     }
 
     res.json(await getTurnosDeMedico(idMedico));
+});
+
+router.get("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID de médico inválido" });
+
+    const medico = await getMedico(id);
+    if (!medico) return res.status(404).json({ error: "Médico no encontrado" });
+
+    res.json(medico);
+});
+
+router.post("/", async (req, res) => {
+    const { nombre, apellido, especialidad, fechaDeNacimiento, mail } = req.body ?? {};
+    const datos = validarMedico(nombre, apellido, especialidad, fechaDeNacimiento, mail);
+    if (!datos) return res.status(400).json({ error: "Datos invalidos" });
+
+    if (!(await existeEspecialidad(datos.especialidad))) {
+        return res.status(404).json({ error: "Especialidad no encontrada" });
+    }
+
+    res.status(201).json(await crearMedico(datos));
+});
+
+router.patch("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID de médico inválido" });
+
+    const { nombre, apellido, especialidad, fechaDeNacimiento, mail } = req.body ?? {};
+    const datos = validarMedico(nombre, apellido, especialidad, fechaDeNacimiento, mail);
+    if (!datos) return res.status(400).json({ error: "Datos invalidos" });
+
+    if (!(await existeEspecialidad(datos.especialidad))) {
+        return res.status(404).json({ error: "Especialidad no encontrada" });
+    }
+
+    const actualizado = await actualizarMedico(id, datos);
+    if (!actualizado) return res.status(404).json({ error: "Médico no encontrado" });
+
+    res.json(actualizado);
+});
+
+router.delete("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID de médico inválido" });
+
+    const borrados = await borrarMedico(id);
+    if (borrados === 0) return res.status(404).json({ error: "Médico no encontrado" });
+
+    res.sendStatus(204);
 });
 
 export default router;
