@@ -511,6 +511,4 @@ document.addEventListener("click", (event) => {
 });
 
 cargarEspecialidades();
-
-document.getElementById("agregarMed").addEventListener("click", () => abrirFormMedicos());
 // #endregion
