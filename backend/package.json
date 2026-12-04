@@ -1,10 +1,10 @@
 {
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "pg": "^8.23.1"
   },
-
   "name": "turnos-medicos-backend",
   "version": "1.0.0",
   "description": "Backend para el sistema de turnos",
@@ -21,7 +21,7 @@
   "author": "intro-camejo",
   "license": "ISC",
   "bugs": {
-  "url": "https://github.com/jpradells-lnx/TP-FINAL/issues"
+    "url": "https://github.com/jpradells-lnx/TP-FINAL/issues"
   },
   "homepage": "https://github.com/jpradells-lnx/TP-FINAL/edit/main/README.md",
   "type": "module"
