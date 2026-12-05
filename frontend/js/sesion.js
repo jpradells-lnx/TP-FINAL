@@ -88,11 +88,20 @@ if (botonCerrar) {
     });
 }
 
-//para que solo admin navuegue por admin.html
+// páginas que solo puede ver el admin
+const PAGINAS_ADMIN = ["/admin.html", "/gestion_turnos.html", "/gestion_usuarios.html"];
+
 const usuarioActual = usuarioLoggeado();
+const enPaginaAdmin = PAGINAS_ADMIN.some((p) =>
+    window.location.pathname.endsWith(p)
+);
 
-if (usuarioActual?.rol === "admin" &&
-    !window.location.pathname.endsWith("/admin.html")) {
-
+// admin: si está fuera de sus páginas, lo mando al panel
+if (usuarioActual?.rol === "admin" && !enPaginaAdmin) {
     window.location.replace("admin.html");
+}
+
+// no admin (o sin sesión): no puede entrar a páginas de admin
+if (usuarioActual?.rol !== "admin" && enPaginaAdmin) {
+    window.location.replace("index.html");
 }
