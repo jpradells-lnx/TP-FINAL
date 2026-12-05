@@ -226,6 +226,8 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
             })
         });
         const datos = await respuesta.json();
+        console.log("Estado HTTP:", respuesta.status);
+        console.log("Respuesta del backend:", datos);
 
         if (!respuesta.ok) {
             mostrarMensajeSacarTurno(datos.error ?? "No se pudo sacar el turno.", "error");

@@ -1,4 +1,7 @@
 -- ESPECIALIDADES (ids 1 a 9)
+--hashear contraseñas
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 INSERT INTO especialidades (nombre, descripcion, monto_consulta, duracion, medicosDisponibles) VALUES
 ('Clínica Médica', E'Atención integral del adulto y puerta de entrada al sistema de salud. Se realizan controles periódicos, prevención y detección temprana de enfermedades, y el seguimiento de patologías crónicas como hipertensión, diabetes, colesterol alto y enfermedades de la tiroides. El clínico evalúa síntomas generales, solicita estudios y deriva al especialista cuando es necesario.\nPrácticas y estudios: examen físico completo, control de presión arterial, análisis de sangre y orina, electrocardiograma de rutina, apto físico, certificados de salud, control de vacunación, chequeo preventivo anual.', 18000, 30, TRUE),
 ('Pediatría', E'Cuidado de la salud de bebés, niños y adolescentes desde el nacimiento hasta los 18 años. Se acompaña el crecimiento y el desarrollo físico, emocional y cognitivo, se previenen enfermedades y se tratan cuadros agudos como fiebre, infecciones respiratorias, gastrointestinales y alergias. También se orienta a las familias sobre alimentación, sueño y hábitos saludables.\nPrácticas y estudios: control del niño sano, control de peso y talla, medición del perímetro cefálico, seguimiento del calendario de vacunación, evaluación del desarrollo madurativo, pesquisa auditiva y visual, apto físico escolar y deportivo, control del adolescente.', 20000, 30, TRUE),
@@ -49,6 +52,8 @@ INSERT INTO pacientes (dni, contra, nombre, apellido, fechaDeNacimiento, histori
 
 INSERT INTO pacientes (dni, contra, nombre, apellido,fechaDeNacimiento, historiaClinica, rol)
 VALUES (99999999, 'admin1', 'Administrador', 'Sistema','1990-01-01', NULL, 'admin');
+
+UPDATE pacientes SET contra = crypt(contra, gen_salt('bf', 10)) WHERE contra NOT LIKE '$2%';
 
 -- TURNOS (fechas futuras, sin repetir médico + fecha + hora)
 INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUES
@@ -130,3 +135,4 @@ INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUE
 ('17:00', '2026-11-30', 'libre', NULL, 15),
 ('17:30', '2026-11-30', 'libre', NULL, 15),
 ('17:00', '2026-12-10', 'libre', NULL, 15);
+

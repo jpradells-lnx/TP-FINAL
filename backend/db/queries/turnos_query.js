@@ -10,6 +10,7 @@ export async function getTurnosDeMedico(idMedico) {
         FROM turnos t
         WHERE t.medicoAsociado = $1
         AND (t.estado = 'libre' OR t.estado = 'cancelado')
+        AND (t.fecha + t.hora) > (NOW() AT TIME ZONE 'America/Argentina/Buenos_Aires')
         ORDER BY t.fecha, t.hora`,
         [idMedico]
     );
@@ -50,7 +51,7 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
               AND m.especialidad = $2
               AND ($3::INT IS NULL OR m.id = $3)
               AND ($4::INT IS NULL OR t.id = $4)
-              AND t.fecha + t.hora > LOCALTIMESTAMP
+              AND (t.fecha + t.hora) > (NOW() AT TIME ZONE 'America/Argentina/Buenos_Aires')
             ORDER BY t.fecha, t.hora
             LIMIT 1
             FOR UPDATE OF t SKIP LOCKED
