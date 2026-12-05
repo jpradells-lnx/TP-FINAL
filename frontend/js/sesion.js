@@ -89,7 +89,7 @@ if (botonCerrar) {
 }
 
 // páginas que solo puede ver el admin
-const PAGINAS_ADMIN = ["/admin.html", "/gestion_turnos.html", "/gestion_usuarios.html"];
+const PAGINAS_ADMIN = ["/admin.html", "/gestion_usuarios.html"];
 
 const usuarioActual = usuarioLoggeado();
 const enPaginaAdmin = PAGINAS_ADMIN.some((p) =>

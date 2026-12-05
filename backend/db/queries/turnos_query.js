@@ -8,7 +8,7 @@ export async function getTurnosDeMedico(idMedico) {
             TO_CHAR(t.hora, 'HH24:MI') AS hora,
             t.estado
         FROM turnos t
-        WHERE t.medicoAsociado = $1
+        WHERE t.medico_asociado = $1
         AND (t.estado = 'libre' OR t.estado = 'cancelado')
         AND (t.fecha + t.hora) > (NOW() AT TIME ZONE 'America/Argentina/Buenos_Aires')
         ORDER BY t.fecha, t.hora`,
@@ -29,9 +29,9 @@ export async function getTurnosDePaciente(idPaciente) {
             JSON_BUILD_OBJECT('nombre', m.nombre, 'apellido', m.apellido) AS medico,
             e.nombre AS especialidad
         FROM turnos t
-        JOIN medicos m ON m.id = t.medicoAsociado
+        JOIN medicos m ON m.id = t.medico_asociado
         LEFT JOIN especialidades e ON e.id = m.especialidad
-        WHERE t.pacienteAsociado = $1
+        WHERE t.paciente_asociado = $1
         ORDER BY t.fecha DESC, t.hora DESC`,
         [idPaciente]
     );
@@ -46,7 +46,7 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
         WITH elegido AS (
             SELECT t.id
             FROM turnos t
-            JOIN medicos m ON m.id = t.medicoAsociado
+            JOIN medicos m ON m.id = t.medico_asociado
             WHERE (t.estado = 'libre' OR t.estado = 'cancelado')
               AND m.especialidad = $2
               AND ($3::INT IS NULL OR m.id = $3)
@@ -57,9 +57,9 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
             FOR UPDATE OF t SKIP LOCKED
         )
         UPDATE turnos t
-        SET estado = 'reservado', pacienteAsociado = $1
+        SET estado = 'reservado', paciente_asociado = $1
         FROM elegido e, medicos m
-        WHERE t.id = e.id AND m.id = t.medicoAsociado
+        WHERE t.id = e.id AND m.id = t.medico_asociado
         RETURNING
             t.id,
             TO_CHAR(t.fecha, 'YYYY-MM-DD') AS fecha,
@@ -71,6 +71,6 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
 }
 
 export async function eliminarTurno({idTurno}){
-    const result = await db.query(`UPDATE turnos SET estado = 'cancelado', pacienteAsociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
+    const result = await db.query(`UPDATE turnos SET estado = 'cancelado', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }

@@ -4,8 +4,7 @@ import bcrypt from "bcrypt";
 export async function getPacientePorId(id) {
     const result = await db.query(
         `SELECT id, dni, nombre, apellido,
-                TO_CHAR(fechaDeNacimiento, 'YYYY-MM-DD') AS "fechaDeNacimiento",
-                historiaClinica AS "historiaClinica"
+                TO_CHAR(fecha_nacimiento, 'YYYY-MM-DD') AS "fecha_nacimiento", historia_clinica
          FROM pacientes WHERE id = $1`,
         [id]
     );
@@ -41,7 +40,7 @@ export async function crearPaciente({
 
     const result = await db.query(`
         INSERT INTO pacientes 
-        (dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica)
+        (dni, contra, nombre, apellido, fecha_nacimiento, historia_clinica)
         VALUES ($1,$2,$3,$4,$5,$6)
         RETURNING id, dni, nombre, apellido`,
         [dni, hash, nombre, apellido,
@@ -53,8 +52,8 @@ export async function crearPaciente({
 
 export async function actualizarHistoriaClinica(id, historiaClinica) {
     const result = await db.query(
-        `UPDATE pacientes SET historiaClinica = $2 WHERE id = $1
-         RETURNING id, historiaClinica AS "historiaClinica"`,
+        `UPDATE pacientes SET historia_clinica = $2 WHERE id = $1
+         RETURNING id, historia_clinica`,
         [id, historiaClinica]
     );
     return result.rows[0];
