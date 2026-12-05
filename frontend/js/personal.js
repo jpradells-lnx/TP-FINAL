@@ -42,10 +42,10 @@ async function cargarDatos() {
         mostrar("datoNombre", datos.nombre);
         mostrar("datoApellido", datos.apellido);
         mostrar("datoDni", datos.dni);
-        mostrar("datoFechaNacimiento", formatearFecha(datos.fechaDeNacimiento));
-        mostrar("datoEdad", `${calcularEdad(datos.fechaDeNacimiento)} años`);
+        mostrar("datoFechaNacimiento", formatearFecha(datos.fecha_nacimiento));
+        mostrar("datoEdad", `${calcularEdad(datos.fecha_nacimiento)} años`);
         mostrar("datoId", datos.id);
-        historiaActual = datos.historiaClinica;
+        historiaActual = datos.historia_clinica;
         mostrarHistoria();
     } catch (error) {
         mostrar("pregunta", "No se pudo conectar con el servidor");
@@ -184,7 +184,7 @@ if (editButton) {
                     mensaje.hidden = false;
                     return;
                 }
-                historiaActual = datos.historiaClinica;
+                historiaActual = datos.historia_clinica;
                 mostrarHistoria();
                 modal.close();
             } catch (error) {
