@@ -1,6 +1,4 @@
-const esPanelAdmin =
-    document.getElementById("panelAdmin") !== null &&
-    usuarioLoggeado()?.rol === "admin";
+const esPanelAdmin = document.getElementById("panelAdmin") !== null && usuarioLoggeado()?.rol === "admin";
 
 // #region Estado
 const contenedorEspecialidades = document.getElementById("especialidades");
@@ -364,10 +362,12 @@ function crearMedicos(medicos, idEspecialidad) {
 
         li.append(avatar, nombreMedico);
 
-    if (esPanelAdmin) {
-    acciones.append(editar, eliminar);
-    li.append(acciones);
-    }
+        if (esPanelAdmin) {
+            acciones.append(editar, eliminar);
+            li.append(acciones);
+        }
+
+        lista.append(li);
     });
     bloque.append(lista);
     return bloque;
