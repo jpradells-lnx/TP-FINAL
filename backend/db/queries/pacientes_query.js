@@ -58,3 +58,14 @@ export async function actualizarHistoriaClinica(id, historiaClinica) {
     );
     return result.rows[0];
 }
+
+// query para listar todos los pacientes (excepto el admin)
+export async function listarPacientes() {
+    const { rows } = await db.query(
+        `SELECT id, dni, nombre, apellido
+         FROM pacientes
+         WHERE rol <> 'admin'
+         ORDER BY apellido, nombre`
+    );
+    return rows;
+}

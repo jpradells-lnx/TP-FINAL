@@ -7,26 +7,34 @@
 </head>
 <body>
 
+    <header class="admin-header">
+        <div class="admin-titulo">
+            <span class="admin-etiqueta">ADMINISTRACIÓN</span>
+            <h1>Panel de administración</h1>
+            <p>Gestioná las especialidades, médicos y turnos.</p>
+        </div>
+
+        <button id="cerrarSesion" class="admin-cerrar-sesion">
+        Cerrar sesión
+        </button>
+    </header>
+
+    <main id="panelAdmin">
+
     <div class="navbar">
         <div class="navbar-links">
-            <a href="especialidades.html" class="active">Especialidades y Médicos</a>
-            <a href="gestion_usuarios.html">Gestión de usuarios</a>
+            <a href="especialidades.html">Especialidades y Médicos</a>
+            <a href="gestion_usuarios.html" class="active">Gestión de usuarios</a>
         </div>
     </div>
 
-    <header>
-        <h1>Gestión de Usuarios</h1>
-    </header>
-
-    <main>
-        <section>
-            <div id="usuarios"></div>
-        </section>
-    </main>
+    <section class="usuarios">
+    <ul id="lista-usuarios" class="usuarios-lista"></ul>
+    </section>
 
     <script src="js/config.js"></script>
     <script src="js/sesion.js"></script>
-    <script src="js/gestion_usuarios.js"></script>
+    <script src="js/usuarios.js"></script>
 
 </body>
 </html>

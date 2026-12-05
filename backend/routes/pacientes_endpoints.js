@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseDni, parseId } from "../utils/validaciones.js";
-import { getPacientePorDni, getPacientePorId, getPacienteLogin, crearPaciente, actualizarHistoriaClinica } from "../db/queries/pacientes_query.js";
+import { getPacientePorDni, getPacientePorId, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, listarPacientes } from "../db/queries/pacientes_query.js";
 import { getTurnosDePaciente, eliminarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
@@ -185,5 +185,16 @@ router.patch("/turnos/:id", async (req,res)=>{
         mensaje: "Turno cancelado correctamente"
     });
 })
+
+// endpoint para listar todos los pacientes (excepto el admin)
+router.get("/", async (req, res) => {
+    try {
+        const pacientes = await listarPacientes();
+        return res.status(200).json(pacientes);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "No se pudo obtener la lista de usuarios" });
+    }
+});
 
 export default router;
