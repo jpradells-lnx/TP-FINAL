@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseDni, parseId } from "../utils/validaciones.js";
-import { getPacientePorDni, getPacientePorId, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, listarPacientes } from "../db/queries/pacientes_query.js";
+import { getPacientePorDni, getPacientePorId, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, listarPacientes, eliminarPaciente } from "../db/queries/pacientes_query.js";
 import { getTurnosDePaciente, eliminarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
@@ -180,7 +180,6 @@ router.patch("/turnos/:id", async (req,res)=>{
         const error = "Error eliminando el turno";
         return res.status(409).json({ error });
     }
-
     return res.status(200).json({
         mensaje: "Turno cancelado correctamente"
     });
@@ -194,6 +193,21 @@ router.get("/", async (req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({ error: "No se pudo obtener la lista de usuarios" });
+    }
+});
+
+// endpoint para eliminar un usuario de la lista en "Gestión de usuarios"
+router.delete("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "Id invalido" });
+
+    try {
+        const paciente = await eliminarPaciente({ idPaciente: id });
+        if (!paciente) return res.status(404).json({ error: "Paciente no encontrado" });
+        return res.status(200).json({ mensaje: "Paciente eliminado correctamente" });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "No se pudo eliminar el paciente" });
     }
 });
 
