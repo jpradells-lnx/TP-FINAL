@@ -1,33 +1,20 @@
 import { Router } from "express";
 import { parseId, validarMedico } from "../utils/validaciones.js";
-import { getMedicosPorEspecialidad, existeMedico, getMedico, crearMedico, actualizarMedico, borrarMedico, getMedicos } from "../db/queries/medicos_query.js";
+import { getMedicosPorEspecialidad, existeMedico, getMedico, crearMedico, actualizarMedico, borrarMedico, } from "../db/queries/medicos_query.js";
 import { existeEspecialidad } from "../db/queries/especialidades_query.js";
 import { getTurnosDeMedico } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
-    try {
-        if (req.query.especialidad === undefined) {
-            return res.json(await getMedicos());
-        }
+    const idEspecialidad = parseId(req.query.especialidad);
+    if (idEspecialidad === null) return res.status(400).json({ error: "ID de especialidad inválido" });
 
-        const idEspecialidad = parseId(req.query.especialidad);
-
-        if (!idEspecialidad) {
-            return res.status(400).json({
-                error: "Especialidad inválida"
-            });
-        }
-
-        res.json(await getMedicosPorEspecialidad(idEspecialidad));
-
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({
-            error: "No se pudieron obtener los médicos"
-        });
+    if (!(await existeEspecialidad(idEspecialidad))) {
+        return res.status(404).json({ error: "Especialidad no encontrada" });
     }
+
+    res.json(await getMedicosPorEspecialidad(idEspecialidad));
 });
 
 router.get("/:id/turnos", async (req, res) => {
@@ -93,6 +80,5 @@ router.delete("/:id", async (req, res) => {
 
     res.sendStatus(204);
 });
-
 
 export default router;

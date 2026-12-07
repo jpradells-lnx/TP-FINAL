@@ -418,7 +418,7 @@ input[type="number"] {
 }
 
 /*Especialidades*/
-#especialidades, #medicos {
+#especialidades {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     align-items: start;
@@ -430,7 +430,7 @@ input[type="number"] {
     padding: 0 20px;
 }
 
-#especialidades > p, #medicos > p  {
+#especialidades > p {
     grid-column: 1 / -1;
     text-align: center;
 }

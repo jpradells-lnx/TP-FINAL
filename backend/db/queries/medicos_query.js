@@ -48,8 +48,3 @@ export async function borrarMedico(id) {
     const result = await db.query("DELETE FROM medicos WHERE id = $1", [id]);
     return result.rowCount;
 }
-
-export async function getMedicos(){
-    const result = await db.query(`SELECT ${COLUMNAS_MEDICO} FROM medicos m ORDER BY m.id`);
-    return result.rows;
-}
