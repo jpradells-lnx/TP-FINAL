@@ -28,6 +28,18 @@
         </div>
     </div>
 
+    <dialog id="dialog-editar-usuario">
+        <form id="form-editar-usuario">
+            <h3>Editar usuario</h3>
+            <label>Nombre <input name="nombre" required></label>
+            <label>Apellido <input name="apellido" required></label>
+            <label>DNI <input name="dni" type="number" required></label>
+            <label>Fecha de nacimiento <input name="fechaNacimiento" type="date" required></label>
+            <button type="button" id="cancelar-edicion">Cancelar</button>
+            <button type="submit">Guardar</button>
+        </form>
+    </dialog>
+
     <section class="usuarios">
     <ul id="lista-usuarios" class="usuarios-lista"></ul>
     </section>

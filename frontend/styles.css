@@ -1311,7 +1311,7 @@ input[type="number"] {
 
 /* Lista de usuarios en "Gestión de usuarios" */
 .usuarios {
-    max-width: 1100px;   /* antes 700px */
+    max-width: 1100px;
     margin: 24px auto;
     padding: 0 16px;
 }
@@ -1353,5 +1353,35 @@ input[type="number"] {
     text-align: center;
     color: #6b7280;
     padding: 24px;
+}
+
+/* Botón de eliminar usuario de la lista */
+.usuario-eliminar {
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid #a12626;
+    background-color: white;
+    color: #a12626;
+}
+
+.usuario-eliminar:hover {
+    background-color: #a12626;
+    color: white;
+}
+
+/* Botón de editar usuario de la lista */
+.usuario-editar {
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid #1e3a8a;
+    background-color: white;
+    margin-left: 5px;
+}
+
+.usuario-editar:hover {
+    background-color: #aac0ff;
 }
 /* Fin de "Gestión de usuarios" */

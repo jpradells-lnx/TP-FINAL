@@ -62,10 +62,11 @@ export async function actualizarHistoriaClinica(id, historiaClinica) {
 // query para listar todos los pacientes (excepto el admin)
 export async function listarPacientes() {
     const { rows } = await db.query(
-        `SELECT id, dni, nombre, apellido
-         FROM pacientes
-         WHERE rol <> 'admin'
-         ORDER BY apellido, nombre`
+        `SELECT id, dni, nombre, apellido,
+        to_char(fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento
+ FROM pacientes
+ WHERE rol <> 'admin'
+ ORDER BY apellido, nombre`
     );
     return rows;
 }
@@ -79,6 +80,16 @@ export async function eliminarPaciente({ idPaciente }) {
          )
          DELETE FROM pacientes WHERE id = $1 AND rol <> 'admin'`,
         [idPaciente]
+    );
+    return rowCount > 0;
+}
+
+// query para editar un usuario siendo admin
+export async function editarPaciente({ idPaciente, nombre, apellido, fechaNacimiento }) {
+    const { rowCount } = await db.query(
+        `UPDATE pacientes SET nombre = $2, apellido = $3, fecha_nacimiento = $4
+         WHERE id = $1 AND rol <> 'admin'`,
+        [idPaciente, nombre, apellido, fechaNacimiento]
     );
     return rowCount > 0;
 }
