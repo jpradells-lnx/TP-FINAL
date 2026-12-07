@@ -19,8 +19,7 @@ app.use((req, res) => {
     res.status(404).json({ error: "Ruta no encontrada" });
 });
 
-// Express 5 forwards errors thrown in async handlers here.
-app.use((err, req, res, next) => {
+app.use((err, req, res) => {
     const status = err.status ?? err.statusCode ?? 500;
     if (status >= 500) console.error(err);
     res.status(status).json({ error: status >= 500 ? "Error interno del servidor" : err.message });

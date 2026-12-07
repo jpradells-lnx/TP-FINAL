@@ -2,7 +2,7 @@
 --hashear contraseñas
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-INSERT INTO especialidades (nombre, descripcion, monto_consulta, duracion, medicosDisponibles) VALUES
+INSERT INTO especialidades (nombre, descripcion, monto_consulta, duracion, medicos_disponibles) VALUES
 ('Clínica Médica', E'Atención integral del adulto y puerta de entrada al sistema de salud. Se realizan controles periódicos, prevención y detección temprana de enfermedades, y el seguimiento de patologías crónicas como hipertensión, diabetes, colesterol alto y enfermedades de la tiroides. El clínico evalúa síntomas generales, solicita estudios y deriva al especialista cuando es necesario.\nPrácticas y estudios: examen físico completo, control de presión arterial, análisis de sangre y orina, electrocardiograma de rutina, apto físico, certificados de salud, control de vacunación, chequeo preventivo anual.', 18000, 30, TRUE),
 ('Pediatría', E'Cuidado de la salud de bebés, niños y adolescentes desde el nacimiento hasta los 18 años. Se acompaña el crecimiento y el desarrollo físico, emocional y cognitivo, se previenen enfermedades y se tratan cuadros agudos como fiebre, infecciones respiratorias, gastrointestinales y alergias. También se orienta a las familias sobre alimentación, sueño y hábitos saludables.\nPrácticas y estudios: control del niño sano, control de peso y talla, medición del perímetro cefálico, seguimiento del calendario de vacunación, evaluación del desarrollo madurativo, pesquisa auditiva y visual, apto físico escolar y deportivo, control del adolescente.', 20000, 30, TRUE),
 ('Cardiología', E'Prevención, diagnóstico y tratamiento de las enfermedades del corazón y de los vasos sanguíneos. Se atienden pacientes con hipertensión arterial, arritmias, insuficiencia cardíaca, enfermedad coronaria, soplos y enfermedades de las válvulas, y se evalúa el riesgo cardiovascular antes de cirugías o actividad deportiva.\nPrácticas y estudios: electrocardiograma, ecocardiograma Doppler, ergometría (prueba de esfuerzo), Holter de 24 horas, monitoreo ambulatorio de presión arterial (MAPA), eco Doppler de vasos del cuello, resonancia magnética cardíaca, evaluación prequirúrgica, evaluación cardiológica deportiva.', 28000, 40, TRUE),
@@ -14,7 +14,7 @@ INSERT INTO especialidades (nombre, descripcion, monto_consulta, duracion, medic
 ('Nutrición', E'Evaluación del estado nutricional y elaboración de planes de alimentación personalizados según la edad, la actividad física y las necesidades de salud de cada paciente. Se acompaña el descenso o aumento de peso, el tratamiento del sobrepeso y la obesidad, y la alimentación en enfermedades como diabetes, colesterol alto, hipertensión, celiaquía, intolerancias alimentarias y trastornos digestivos. También se asesora en nutrición deportiva, vegetariana y vegana, y durante el embarazo.\nPrácticas y estudios: control de peso y talla, cálculo del índice de masa corporal, medición del perímetro de cintura, análisis de composición corporal (bioimpedancia), registro alimentario, plan alimentario personalizado, controles de seguimiento.', 17000, 30, TRUE);
 
 -- MÉDICOS (ids 1 a 15; Oftalmología queda sin médicos a propósito)
-INSERT INTO medicos (especialidad, nombre, apellido, fechaDeNacimiento, mail) VALUES
+INSERT INTO medicos (especialidad, nombre, apellido, fecha_nacimiento, mail) VALUES
 (1, 'Laura', 'Fernández', '1978-03-14', 'laura.fernandez@turnosmedicos.com'),
 (1, 'Martín', 'Gómez', '1985-07-22', 'martin.gomez@turnosmedicos.com'),
 (2, 'Sofía', 'Ramírez', '1982-11-05', 'sofia.ramirez@turnosmedicos.com'),
@@ -32,7 +32,7 @@ INSERT INTO medicos (especialidad, nombre, apellido, fechaDeNacimiento, mail) VA
 (1, 'Pablo', 'Romero', '1984-05-17', 'pablo.romero@turnosmedicos.com');
 
 -- PACIENTES (ids 1 a 16, datos inventados)
-INSERT INTO pacientes (dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica) VALUES
+INSERT INTO pacientes (dni, contra, nombre, apellido, fecha_nacimiento, historia_clinica) VALUES
 (30111222, 'martina123', 'Martina', 'López', '1992-02-11', 'Sin antecedentes relevantes.'),
 (28456789, 'federico123', 'Federico', 'Suárez', '1987-06-25', 'Control anual al día.'),
 (40222333, 'camila123', 'Camila', 'Rodríguez', '2000-10-02', NULL),
@@ -50,13 +50,13 @@ INSERT INTO pacientes (dni, contra, nombre, apellido, fechaDeNacimiento, histori
 (39111444, 'joaquin123', 'Joaquín', 'Sánchez', '1998-02-27', 'Migrañas frecuentes.'),
 (50222111, 'emma123', 'Emma', 'Paz', '2018-04-05', 'Control de crecimiento.');
 
-INSERT INTO pacientes (dni, contra, nombre, apellido,fechaDeNacimiento, historiaClinica, rol)
+INSERT INTO pacientes (dni, contra, nombre, apellido,fecha_nacimiento, historia_clinica, rol)
 VALUES (99999999, 'admin1', 'Administrador', 'Sistema','1990-01-01', NULL, 'admin');
 
 UPDATE pacientes SET contra = crypt(contra, gen_salt('bf', 10)) WHERE contra NOT LIKE '$2%';
 
 -- TURNOS (fechas futuras, sin repetir médico + fecha + hora)
-INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUES
+INSERT INTO turnos (hora, fecha, estado, paciente_asociado, medico_asociado) VALUES
 ('09:00', '2026-11-23', 'reservado', 1, 1),
 ('09:30', '2026-11-23', 'reservado', 2, 1),
 ('10:00', '2026-11-23', 'reservado', 3, 2),

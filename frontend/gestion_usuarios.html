@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="admin-titulo">
+            <span class="admin-etiqueta">ADMINISTRACIÓN</span>
+            <h1>Panel de administración</h1>
+            <p>Gestioná las especialidades, médicos y turnos.</p>
+        </div>
+
+        <button id="cerrarSesion" class="admin-cerrar-sesion">
+        Cerrar sesión
+        </button>
+    </header>
+
+    <main id="panelAdmin">
+
+    <div class="navbar">
+        <div class="navbar-links">
+            <a href="especialidades.html">Especialidades y Médicos</a>
+            <a href="gestion_usuarios.html" class="active">Gestión de usuarios</a>
+        </div>
+    </div>
+
+    <dialog id="dialog-editar-usuario">
+        <form id="form-editar-usuario">
+            <h3>Editar usuario</h3>
+            <label>Nombre <input name="nombre" required></label>
+            <label>Apellido <input name="apellido" required></label>
+            <label>DNI <input name="dni" type="number" required></label>
+            <label>Fecha de nacimiento <input name="fechaNacimiento" type="date" required></label>
+            <button type="button" id="cancelar-edicion">Cancelar</button>
+            <button type="submit">Guardar</button>
+        </form>
+    </dialog>
+
+    <section class="usuarios">
+    <ul id="lista-usuarios" class="usuarios-lista"></ul>
+    </section>
+
+    <script src="js/config.js"></script>
+    <script src="js/sesion.js"></script>
+    <script src="js/usuarios.js"></script>
+
+</body>
+</html>

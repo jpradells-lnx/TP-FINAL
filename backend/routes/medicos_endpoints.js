@@ -1,8 +1,6 @@
 import { Router } from "express";
 import { parseId, validarMedico } from "../utils/validaciones.js";
-import {
-    getMedicosPorEspecialidad, existeMedico, getMedico, crearMedico, actualizarMedico, borrarMedico,
-} from "../db/queries/medicos_query.js";
+import { getMedicosPorEspecialidad, existeMedico, getMedico, crearMedico, actualizarMedico, borrarMedico, } from "../db/queries/medicos_query.js";
 import { existeEspecialidad } from "../db/queries/especialidades_query.js";
 import { getTurnosDeMedico } from "../db/queries/turnos_query.js";
 
