@@ -2,7 +2,6 @@ const esPanelAdmin = document.getElementById("panelAdmin") !== null && usuarioLo
 
 // #region Estado
 const contenedorEspecialidades = document.getElementById("especialidades");
-const contenedorMedicos = document.getElementById("medicos");
 
 let panelAbierto = null;
 let cardAbierta = null;
@@ -79,6 +78,11 @@ function abrirFormEspecialidad(esp = null) {
     });
 }
 
+const botonAgregar = document.getElementById("agregar");
+
+if (botonAgregar && esPanelAdmin) {
+    botonAgregar.addEventListener("click", () => abrirFormEspecialidad());
+}
 // med: { id, nombre, apellido, especialidad, fechaDeNacimiento, mail } al editar, null al agregar
 async function abrirFormMedicos(med = null) {
     const editando = med !== null;
@@ -171,11 +175,6 @@ async function abrirFormMedicos(med = null) {
             const afectadas = new Set([medico.especialidad]);
             if (editando && med.especialidad) afectadas.add(med.especialidad);
             afectadas.forEach(refrescarEspecialidad);
-
-            if (esPanelAdmin) {
-            cerrarPanel();
-            cargarMedicos();
-            }
         } catch (error) {
             mostrarError("No se pudo conectar con el servidor");
             console.error(error);
@@ -203,9 +202,7 @@ async function eliminarMedico(medico, idEspecialidad) {
     try {
         const respuesta = await fetch(`${API_URL}/medicos/${medico.id}`, { method: "DELETE" });
         if (!respuesta.ok) throw new Error("No se pudo eliminar el médico");
-        cerrarPanel();
         refrescarEspecialidad(idEspecialidad);
-        cargarMedicos();
     } catch (err) {
         alert(err.message);
     }
@@ -221,8 +218,7 @@ function cerrarPanel() {
 }
 
 function ultimaCardDeLaFila(card) {
-    const contenedor = card.parentElement;
-    const cards = [...contenedor.querySelectorAll(".card")];
+    const cards = [...contenedorEspecialidades.querySelectorAll(".card")];
     const fila = cards.filter((c) => c.offsetTop === card.offsetTop);
     return fila[fila.length - 1];
 }
@@ -405,33 +401,17 @@ function agregarEspecialidad(especialidad) {
     const eliminarEspecialidad = document.createElement("button");
     eliminarEspecialidad.className = "panel-boton panel-boton-eliminar";
     eliminarEspecialidad.innerText = "Eliminar especialidad";
-
-    eliminarEspecialidad.addEventListener("click", async () => {
-
-        const confirmado = confirm(
-        "¿Eliminar esta especialidad? También se eliminarán sus médicos y sus turnos asociados."
-        );
-
-    if (!confirmado) return;    
+    eliminarEspecialidad.addEventListener("click", async () => { 
         try {
             const respuesta = await fetch(`${API_URL}/especialidades/${id}`, {
                 method: "DELETE",
             });
-
-            if (!respuesta.ok) {
-                const datos = await respuesta.json();
-                throw new Error(datos.error);
-            }
-
+            if (!respuesta.ok) throw new Error("No se pudo eliminar la especialidad");
             if (card === cardAbierta) cerrarPanel();
-
             card.remove();
-            await cargarMedicos();
-
         } catch (err) {
             alert(err.message);
-        }
-    });
+        }})
 
     const editarEspecialidad = document.createElement("button");
     editarEspecialidad.className = "panel-boton panel-boton-editar";
@@ -467,14 +447,14 @@ function agregarEspecialidad(especialidad) {
 
     cuerpo.append(crearDescripcion(descripcion), datos);
 
-    const acciones = document.createElement("div");
-    acciones.className = "panel-acciones";
+  const acciones = document.createElement("div");
+acciones.className = "panel-acciones";
 
-    if (esPanelAdmin) {
-        acciones.append(eliminarEspecialidad, editarEspecialidad);
-    } else {
-        acciones.append(sacarTurno);
-    }
+if (esPanelAdmin) {
+    acciones.append(eliminarEspecialidad, editarEspecialidad);
+} else {
+    acciones.append(sacarTurno);
+}
 
     detalles.append(encabezado, cuerpo, acciones);
 
@@ -533,8 +513,6 @@ async function cargarEspecialidades() {
         console.error(err);
     }
 }
-
-
 // #endregion
 
 // #region Inicialización
@@ -550,105 +528,5 @@ document.addEventListener("click", (event) => {
     cerrarPanel();
 });
 
-async function cargarMedicos() {
-    try {
-        const respuesta = await fetch(`${API_URL}/medicos`);
-        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
-
-        const medicos = await respuesta.json();
-        contenedorMedicos.innerHTML = "";
-
-        if (medicos.length === 0) {
-            contenedorMedicos.replaceChildren(
-                crearParrafo("No hay médicos cargados.")
-            );
-            return;
-        }
-
-        medicos.forEach(agregarMedico);
-
-    } catch (err) {
-        contenedorMedicos.replaceChildren(
-            crearParrafo("No se pudieron cargar los médicos.")
-        );
-        console.error(err);
-    }
-}
-
-function agregarMedico(medico) {
-    const { id, nombre, apellido, especialidad, fecha_nacimiento, mail } = medico;
-
-    const card = document.createElement("div");
-    card.className = "card";
-    card.id = `medico-${id}`;
-
-    const cardNombre = document.createElement("p");
-    cardNombre.className = "card-name";
-    cardNombre.innerText = `${nombre} ${apellido}`;
-
-    const detalles = document.createElement("div");
-    detalles.className = "panel-detalles";  
-
-    const botonEliminar = document.createElement("button");
-    botonEliminar.className = "panel-boton panel-boton-eliminar";
-    botonEliminar.innerText = "Eliminar médico";
-
-    botonEliminar.addEventListener("click", () => {
-    eliminarMedico(medico, especialidad);
-    });
-
-    const botonEditar = document.createElement("button");
-    botonEditar.className = "panel-boton panel-boton-editar";
-    botonEditar.innerText = "Editar médico";
-
-    botonEditar.addEventListener("click", () => {
-        editarMedico(id);
-    });
-
-    const encabezado = document.createElement("div");
-    encabezado.className = "panel-encabezado";
-
-    const titulo = document.createElement("h2");
-    titulo.innerText = `${nombre} ${apellido}`;
-
-    const cerrar = document.createElement("button");
-    cerrar.className = "panel-cerrar";
-    cerrar.innerText = "✕";
-    cerrar.title = "Cerrar";
-    cerrar.addEventListener("click", cerrarPanel);
-
-    encabezado.append(titulo, cerrar);
-
-    const cuerpo = document.createElement("div");
-    cuerpo.className = "panel-cuerpo";
-
-    const datos = document.createElement("div");
-    datos.className = "panel-datos";
-
-    datos.append(
-        crearDato("Especialidad", especialidad),
-        crearDato("Fecha de nacimiento", fecha_nacimiento),
-        crearDato("Correo electrónico", mail)
-    );
-
-    cuerpo.append(datos);
-
-    const acciones = document.createElement("div");
-    acciones.className = "panel-acciones";
-
-    if (esPanelAdmin) {
-    acciones.append(botonEliminar, botonEditar);
-    }
-
-    detalles.append(encabezado, cuerpo, acciones);
-
-    cardNombre.addEventListener("click", () => abrirPanel(card, detalles));
-
-    card.append(cardNombre);
-    contenedorMedicos.appendChild(card);
-}
-
-if (esPanelAdmin) {
-    cargarMedicos();
-}
 cargarEspecialidades();
+// #endregion

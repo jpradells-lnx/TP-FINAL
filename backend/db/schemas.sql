@@ -21,7 +21,7 @@ medicos_disponibles BOOLEAN
 
 CREATE TABLE medicos (
 id SERIAL PRIMARY KEY,
-especialidad INT NOT NULL REFERENCES especialidades(id) ON DELETE CASCADE,
+especialidad INT REFERENCES especialidades(id) ON DELETE SET NULL,
 nombre VARCHAR(50) NOT NULL,
 apellido VARCHAR(50) NOT NULL,
 fecha_nacimiento DATE NOT NULL,
