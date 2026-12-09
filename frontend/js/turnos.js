@@ -111,10 +111,19 @@ async function iniciar() {
 
     if (!paciente) {
         botonPedir.disabled = true;
+
         mostrarMensajeSacarTurno(
-            "Debés iniciar sesión para sacar un turno.",
+            "Debés iniciar sesión para sacar un turno. ",
             "error"
         );
+
+        const linkRegistro = document.createElement("a");
+        linkRegistro.href = "registro.html";
+        linkRegistro.innerText = "¿No tenés cuenta? Registrate acá.";
+        linkRegistro.className = "link-registro";
+
+        document.getElementById("mensajeTurno").appendChild(linkRegistro);
+
         return;
     }
 

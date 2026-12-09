@@ -402,6 +402,12 @@ function agregarEspecialidad(especialidad) {
     eliminarEspecialidad.className = "panel-boton panel-boton-eliminar";
     eliminarEspecialidad.innerText = "Eliminar especialidad";
     eliminarEspecialidad.addEventListener("click", async () => { 
+        const confirmar = confirm(
+        "¿Estás seguro de que querés eliminar esta especialidad?\n\n" +
+        "También se eliminarán todos los médicos y turnos asociados. " 
+    );
+
+    if (!confirmar) return;
         try {
             const respuesta = await fetch(`${API_URL}/especialidades/${id}`, {
                 method: "DELETE",

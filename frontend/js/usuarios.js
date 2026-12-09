@@ -48,8 +48,13 @@ async function cargarUsuarios() {
         botonEditar.textContent = "Editar";
         botonEditar.addEventListener("click", () => abrirEdicion(u));
 
+        const acciones = document.createElement("div");
+        acciones.className = "usuario-acciones";
+
+        acciones.append(botonEliminar, botonEditar);
+
         info.append(nombre, dni, fechaNacimiento);
-        li.append(info, botonEliminar, botonEditar);
+        li.append(info, acciones);
         lista.append(li);
     });
 }
