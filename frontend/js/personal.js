@@ -26,6 +26,9 @@ function calcularEdad(fecha) {
 
 function mostrarHistoria() {
     mostrar("historiaClinica", historiaActual ?? "No tenés historia clínica cargada.");
+
+    document.getElementById("historiaClinica")
+        .classList.add("historia-personal");
 }
 
 async function cargarDatos() {
@@ -38,9 +41,13 @@ async function cargarDatos() {
             return;
         }
 
-        mostrar("pregunta", `¿Cómo te sentís hoy, ${datos.nombre}?`);
-        mostrar("datoNombre", datos.nombre);
-        mostrar("datoApellido", datos.apellido);
+        const nombre = paciente.nombre;
+        const apellido = paciente.apellido;
+        const nombreFormateado = nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
+        const apellidoFormateado = apellido.charAt(0).toUpperCase() + apellido.slice(1).toLowerCase();
+        mostrar("pregunta", `¿Cómo te sentís hoy, ${nombreFormateado}?`);
+        mostrar("datoNombre", nombreFormateado);
+        mostrar("datoApellido", apellidoFormateado);
         mostrar("datoDni", datos.dni);
         mostrar("datoFechaNacimiento", formatearFecha(datos.fecha_nacimiento));
         mostrar("datoEdad", `${calcularEdad(datos.fecha_nacimiento)} años`);
@@ -110,6 +117,7 @@ function agregarTurnoPaciente(contenedor, turno) {
 
 async function cargarTurnos() {
     const contenedor = document.getElementById("turnosPaciente");
+
     if (!contenedor) return;
 
     try {
@@ -121,9 +129,13 @@ async function cargarTurnos() {
             return;
         }
         if (turnos.length === 0) {
-            contenedor.textContent = "Todavía no sacaste ningún turno.";
+            contenedor.innerHTML = `
+                <p class="sin-turnos">
+                    Todavía no sacaste ningún turno.
+                </p>
+            `;
             return;
-        }
+}
 
         contenedor.replaceChildren();
         turnos.forEach((turno) => agregarTurnoPaciente(contenedor, turno));
