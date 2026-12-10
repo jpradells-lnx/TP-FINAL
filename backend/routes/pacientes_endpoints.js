@@ -216,7 +216,7 @@ router.patch("/:id", async (req, res) => {
     const id = parseId(req.params.id);
     if (id === null) return res.status(400).json({ error: "Id invalido" });
 
-    const { nombre, apellido, fechaNacimiento, dni } = req.body ?? {};
+    const { nombre, apellido, fechaNacimiento } = req.body ?? {};
     const nombreLimpio = typeof nombre === "string" ? nombre.trim() : "";
     if (!REGEX_NOMBRE.test(nombreLimpio)) {
         return res.status(400).json({ error: "Nombre inválido" });
@@ -249,8 +249,7 @@ router.patch("/:id", async (req, res) => {
             idPaciente: id,
             nombre: nombreLimpio,
             apellido: apellidoLimpio,
-            fechaNacimiento,
-            dni
+            fechaNacimiento
         });
         if (!paciente) return res.status(404).json({ error: "Paciente no encontrado" });
         return res.status(200).json({ mensaje: "Paciente editado correctamente" });
