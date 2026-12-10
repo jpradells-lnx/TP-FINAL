@@ -271,18 +271,27 @@ function crearDescripcion(descripcion) {
         return contenedor;
     }
 
-    const [resumen, practicas] = descripcion.split("\n");
+    const [resumen, ...resto] = descripcion.split("\n");
 
     const parrafoResumen = crearParrafo(resumen);
     parrafoResumen.className = "descripcion-resumen";
     contenedor.append(parrafoResumen);
 
-    if (practicas) {
-        const [titulo, lista] = practicas.split(":");
+    // Una línea "Título: a, b, c" se muestra como lista; cualquier otra, como párrafo
+    resto.map((linea) => linea.trim()).filter(Boolean).forEach((linea) => {
+        const separador = linea.indexOf(":");
+        const lista = separador === -1 ? "" : linea.slice(separador + 1).trim();
+
+        if (!lista) {
+            const parrafo = crearParrafo(linea);
+            parrafo.className = "descripcion-resumen";
+            contenedor.append(parrafo);
+            return;
+        }
 
         const tituloPracticas = document.createElement("h3");
         tituloPracticas.className = "practicas-titulo";
-        tituloPracticas.innerText = titulo;
+        tituloPracticas.innerText = linea.slice(0, separador);
 
         const ul = document.createElement("ul");
         ul.className = "practicas-lista";
@@ -293,7 +302,7 @@ function crearDescripcion(descripcion) {
         });
 
         contenedor.append(tituloPracticas, ul);
-    }
+    });
 
     return contenedor;
 }
