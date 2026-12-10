@@ -17,11 +17,14 @@ export function parseDni(textDni) {
 
 export function validarEspecialidad(nombre, descripcion, monto_consulta, duracion) {
     if (!nombre?.trim() || !descripcion?.trim()) return null;
+    // El form manda los saltos de línea como \r\n: se guardan como \n para que cuenten un carácter
+    const descripcionLimpia = descripcion.trim().replace(/\r\n/g, "\n");
+    if (nombre.trim().length > 50 || descripcionLimpia.length > 1000) return null;
     const monto = Number(monto_consulta);
     const dur = Number(duracion);
-    if (!Number.isFinite(monto) || monto < 0) return null;
+    if (!Number.isInteger(monto) || monto < 0) return null;
     if (!Number.isInteger(dur) || dur < 10) return null;
-    return { nombre: nombre.trim(), descripcion: descripcion.trim(), monto, duracion: dur};
+    return { nombre: nombre.trim(), descripcion: descripcionLimpia, monto, duracion: dur};
 };
 
 // Fecha "YYYY-MM-DD" válida y anterior a hoy

@@ -15,11 +15,11 @@ function abrirFormEspecialidad(esp = null) {
         <h2>${editando ? "Editar especialidad" : "Agregar especialidad"}</h2>
         <form id="form-esp">
             <label for="nombre">Nombre</label>
-            <input id="nombre" name="nombre" type="text"
+            <input id="nombre" name="nombre" type="text" maxlength="50"
                 placeholder="Nombre de la especialidad" required>
 
             <label for="descripcion">Descripción</label>
-            <textarea id="descripcion" name="descripcion" rows="5"
+            <textarea id="descripcion" name="descripcion" rows="5" maxlength="1000"
                 placeholder="Descripción de la especialidad" required></textarea>
 
             <label for="monto">Monto de la consulta</label>
