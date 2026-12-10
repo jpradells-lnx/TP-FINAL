@@ -83,7 +83,7 @@ const botonAgregar = document.getElementById("agregar");
 if (botonAgregar && esPanelAdmin) {
     botonAgregar.addEventListener("click", () => abrirFormEspecialidad());
 }
-// med: { id, nombre, apellido, especialidad, fechaDeNacimiento, mail } al editar, null al agregar
+// med: { id, nombre, apellido, especialidad, fecha_nacimiento, mail } al editar, null al agregar
 async function abrirFormMedicos(med = null) {
     const editando = med !== null;
 
@@ -126,7 +126,7 @@ async function abrirFormMedicos(med = null) {
     if (editando) {
         form.elements.nombre.value = med.nombre;
         form.elements.apellido.value = med.apellido;
-        form.elements.fechaDeNacimiento.value = med.fechaDeNacimiento;
+        form.elements.fechaDeNacimiento.value = med.fecha_nacimiento;
         form.elements.mail.value = med.mail ?? "";
     }
 
