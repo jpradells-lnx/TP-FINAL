@@ -75,7 +75,9 @@ export async function listarPacientes() {
 export async function eliminarPaciente({ idPaciente }) {
     const { rowCount } = await db.query(
         `WITH liberados AS (
-             UPDATE turnos SET estado = 'Disponible', paciente_asociado = NULL
+             UPDATE turnos
+             SET estado = CASE WHEN estado = 'reservado' THEN 'libre' ELSE estado END,
+                 paciente_asociado = NULL
              WHERE paciente_asociado = $1
          )
          DELETE FROM pacientes WHERE id = $1 AND rol <> 'admin'`,
