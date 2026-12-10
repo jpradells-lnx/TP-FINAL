@@ -1,5 +1,5 @@
 import { db } from "../pool.js";
-import bcrypt from "bcrypt";
+import bcryptjs from "bcryptjs";
 
 export async function getPacientePorId(id) {
     const result = await db.query(
@@ -25,7 +25,7 @@ export async function getPacienteLogin(dni, contra) {
     const paciente = result.rows[0];
     if (!paciente) return undefined;
 
-    const coincide = await bcrypt.compare(contra, paciente.contra);
+    const coincide = await bcryptjs.compare(contra, paciente.contra);
     if (!coincide) return null;
 
     const {contra: _, ...datos } = paciente;
@@ -36,7 +36,7 @@ export async function crearPaciente({
     dni, contra, nombre, apellido,
     fechaDeNacimiento, historiaClinica
 }) {
-    const hash = await bcrypt.hash(contra, 10);
+    const hash = await bcryptjs.hash(contra, 10);
 
     const result = await db.query(`
         INSERT INTO pacientes 
@@ -75,7 +75,9 @@ export async function listarPacientes() {
 export async function eliminarPaciente({ idPaciente }) {
     const { rowCount } = await db.query(
         `WITH liberados AS (
-             UPDATE turnos SET estado = 'Disponible', paciente_asociado = NULL
+             UPDATE turnos
+             SET estado = CASE WHEN estado = 'reservado' THEN 'libre' ELSE estado END,
+                 paciente_asociado = NULL
              WHERE paciente_asociado = $1
          )
          DELETE FROM pacientes WHERE id = $1 AND rol <> 'admin'`,

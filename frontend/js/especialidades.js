@@ -15,11 +15,11 @@ function abrirFormEspecialidad(esp = null) {
         <h2>${editando ? "Editar especialidad" : "Agregar especialidad"}</h2>
         <form id="form-esp">
             <label for="nombre">Nombre</label>
-            <input id="nombre" name="nombre" type="text"
+            <input id="nombre" name="nombre" type="text" maxlength="50"
                 placeholder="Nombre de la especialidad" required>
 
             <label for="descripcion">Descripción</label>
-            <textarea id="descripcion" name="descripcion" rows="5"
+            <textarea id="descripcion" name="descripcion" rows="5" maxlength="1000"
                 placeholder="Descripción de la especialidad" required></textarea>
 
             <label for="monto">Monto de la consulta</label>
@@ -83,7 +83,7 @@ const botonAgregar = document.getElementById("agregar");
 if (botonAgregar && esPanelAdmin) {
     botonAgregar.addEventListener("click", () => abrirFormEspecialidad());
 }
-// med: { id, nombre, apellido, especialidad, fechaDeNacimiento, mail } al editar, null al agregar
+// med: { id, nombre, apellido, especialidad, fecha_nacimiento, mail } al editar, null al agregar
 async function abrirFormMedicos(med = null) {
     const editando = med !== null;
 
@@ -126,7 +126,7 @@ async function abrirFormMedicos(med = null) {
     if (editando) {
         form.elements.nombre.value = med.nombre;
         form.elements.apellido.value = med.apellido;
-        form.elements.fechaDeNacimiento.value = med.fechaDeNacimiento;
+        form.elements.fechaDeNacimiento.value = med.fecha_nacimiento;
         form.elements.mail.value = med.mail ?? "";
     }
 
@@ -271,18 +271,27 @@ function crearDescripcion(descripcion) {
         return contenedor;
     }
 
-    const [resumen, practicas] = descripcion.split("\n");
+    const [resumen, ...resto] = descripcion.split("\n");
 
     const parrafoResumen = crearParrafo(resumen);
     parrafoResumen.className = "descripcion-resumen";
     contenedor.append(parrafoResumen);
 
-    if (practicas) {
-        const [titulo, lista] = practicas.split(":");
+    // Una línea "Título: a, b, c" se muestra como lista; cualquier otra, como párrafo
+    resto.map((linea) => linea.trim()).filter(Boolean).forEach((linea) => {
+        const separador = linea.indexOf(":");
+        const lista = separador === -1 ? "" : linea.slice(separador + 1).trim();
+
+        if (!lista) {
+            const parrafo = crearParrafo(linea);
+            parrafo.className = "descripcion-resumen";
+            contenedor.append(parrafo);
+            return;
+        }
 
         const tituloPracticas = document.createElement("h3");
         tituloPracticas.className = "practicas-titulo";
-        tituloPracticas.innerText = titulo;
+        tituloPracticas.innerText = linea.slice(0, separador);
 
         const ul = document.createElement("ul");
         ul.className = "practicas-lista";
@@ -293,7 +302,7 @@ function crearDescripcion(descripcion) {
         });
 
         contenedor.append(tituloPracticas, ul);
-    }
+    });
 
     return contenedor;
 }

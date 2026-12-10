@@ -78,7 +78,6 @@ function abrirEdicion(u) {
     usuarioEditando = u;
     form.nombre.value = u.nombre;
     form.apellido.value = u.apellido;
-    form.dni.value = u.dni;
     form.fechaNacimiento.value = u.fecha_nacimiento;
     dialog.showModal();
 }
@@ -93,7 +92,6 @@ form.addEventListener("submit", async (e) => {
         body: JSON.stringify({
             nombre: form.nombre.value.trim(),
             apellido: form.apellido.value.trim(),
-            dni: Number(form.dni.value),
             fechaNacimiento: form.fechaNacimiento.value,
         }),
     });
