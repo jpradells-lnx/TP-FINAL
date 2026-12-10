@@ -1,6 +1,11 @@
 import pg from "pg";
 
-export const db = new pg.Pool({
+export const db = new pg.Pool(
+    process.env.DATABASE_URL ? 
+    {
+        connectionString: process.env.DATABASE_URL
+    } :
+    {
     host: process.env.DB_HOST || "localhost",
     port: Number(process.env.DB_PORT || process.env.POSTGRES_PORT) || 5432,
     user: process.env.DB_USER || process.env.POSTGRES_USER || "postgres",

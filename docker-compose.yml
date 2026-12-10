@@ -1,4 +1,5 @@
 services:
+# dejamos db para poder levantarla localmente
   db:
     image: postgres:18
     environment:
