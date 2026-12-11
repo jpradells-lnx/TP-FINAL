@@ -138,3 +138,12 @@ export async function editarTurno({ idTurno, fecha, hora }) {
     );
     return result.rows[0];
 }
+
+// Borra un turno que no esté reservado. Devuelve la cantidad de filas borradas.
+export async function borrarTurno(idTurno) {
+    const result = await db.query(
+        "DELETE FROM turnos WHERE id = $1 AND estado <> 'reservado'",
+        [idTurno]
+    );
+    return result.rowCount;
+}

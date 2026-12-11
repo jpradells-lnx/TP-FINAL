@@ -32,10 +32,34 @@ async function cargarTurnos() {
     editar.addEventListener("click", () => editarTurno(t));
     item.appendChild(editar);
 
+    const eliminar = document.createElement('button');
+    eliminar.type = 'button';
+    eliminar.className = 'medico-boton medico-boton-eliminar turno-eliminar';
+    eliminar.textContent = '✕';
+    eliminar.title = 'Eliminar turno';
+    eliminar.addEventListener("click", () => eliminarTurno(t));
+    item.appendChild(eliminar);
+
     lista.appendChild(item);
 }
   } catch {
     lista.textContent = 'No se pudieron cargar los turnos';
+  }
+}
+
+async function eliminarTurno(turno) {
+  const [anio, mes, dia] = turno.fecha.split('-');
+  if (!confirm(`¿Eliminar el turno del ${dia}/${mes}/${anio} a las ${turno.hora} con ${turno.medico}?`)) return;
+
+  try {
+    const res = await fetch(`${API_URL}/reservas/admin/${turno.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const { error } = await res.json().catch(() => ({}));
+      throw new Error(error ?? "No se pudo eliminar el turno");
+    }
+    cargarTurnos();
+  } catch (err) {
+    alert(err.message);
   }
 }
 

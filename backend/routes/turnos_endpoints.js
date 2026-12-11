@@ -2,7 +2,7 @@ import { Router } from "express";
 import { parseId, parseDni, validarFechaHoraTurno } from "../utils/validaciones.js";
 import { getPacientePorDni } from "../db/queries/pacientes_query.js";
 import { existeMedico } from "../db/queries/medicos_query.js";
-import { reservarTurno, getTurnosAdmin, agregarTurno, getTurno, editarTurno } from "../db/queries/turnos_query.js";
+import { reservarTurno, getTurnosAdmin, agregarTurno, getTurno, editarTurno, borrarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
@@ -100,6 +100,27 @@ router.patch("/admin/:id", async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Error al editar el turno" });
+    }
+});
+
+// Borra un turno. No se pueden borrar turnos reservados: primero hay que cancelarlos.
+router.delete("/admin/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID de turno inválido" });
+
+    try {
+        const actual = await getTurno(id);
+        if (!actual) return res.status(404).json({ error: "Turno no encontrado" });
+        if (actual.estado === "reservado") {
+            return res.status(409).json({ error: "No se puede eliminar un turno reservado" });
+        }
+
+        if ((await borrarTurno(id)) === 0) return res.status(409).json({ error: "No se pudo eliminar el turno" });
+
+        res.sendStatus(204);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Error al eliminar el turno" });
     }
 });
 

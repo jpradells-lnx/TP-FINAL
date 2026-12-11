@@ -1647,6 +1647,12 @@ input[type="number"] {
     right: 12px;
 }
 
+.turno-eliminar {
+    position: absolute;
+    top: 50px;
+    right: 12px;
+}
+
 .turno-fecha { font-weight: bold; }
 .turno-paciente { color: #666; }
 
