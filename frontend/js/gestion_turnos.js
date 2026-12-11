@@ -42,8 +42,8 @@ function abrirFormTurno() {
                 <option value="">Cargando especialidades...</option>
             </select>
 
-            <label for="idMedico">Médico (opcional)</label>
-            <select id="idMedico" name="idMedico" disabled>
+            <label for="idMedico">Médico</label>
+            <select id="idMedico" name="idMedico" required disabled>
                 <option value="">Elegí una especialidad</option>
             </select>
 
@@ -51,7 +51,7 @@ function abrirFormTurno() {
             <input id="fecha" name="fecha" type="date" required>
 
             <label for="hora">Hora</label>
-            <input id="hora" name="hora" type="time" step="900" required>
+            <input id="hora" name="hora" type="time" min="08:00" max="18:00" required>
 
             <p id="mensaje-turno" class="mensaje-turno error" role="status" hidden></p>
             <button type="submit" class="boton">Agregar</button>
@@ -99,7 +99,7 @@ function abrirFormTurno() {
       const res = await fetch(`${API_URL}/medicos?especialidad=${selectEsp.value}`);
       if (!res.ok) throw new Error("Error " + res.status);
       const medicos = await res.json();
-      selectMed.replaceChildren(new Option("Cualquier médico", ""));
+      selectMed.replaceChildren(new Option("Elegi un medico", ""));
       medicos.forEach((m) => selectMed.append(new Option(`${m.nombre} ${m.apellido}`, m.id)));
       selectMed.disabled = false;
     } catch (error) {
