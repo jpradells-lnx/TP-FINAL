@@ -24,11 +24,76 @@ async function cargarTurnos() {
     agregar(t.paciente ?? 'Sin paciente', 'turno-paciente');
     agregar(t.estado, `turno-estado ${t.estado}`);
 
+    const editar = document.createElement('button');
+    editar.type = 'button';
+    editar.className = 'medico-boton turno-editar';
+    editar.textContent = '✎';
+    editar.title = 'Editar turno';
+    editar.addEventListener("click", () => editarTurno(t));
+    item.appendChild(editar);
+
     lista.appendChild(item);
 }
   } catch {
     lista.textContent = 'No se pudieron cargar los turnos';
   }
+}
+
+// turno: { id, fecha, hora, estado, medico, paciente } tal como lo devuelve GET /reservas/admin
+function editarTurno(turno) {
+  const modal = abrirModal(`
+        <h2>Editar turno</h2>
+        <form id="form-turno-edit">
+            <label for="medico">Médico</label>
+            <input id="medico" name="medico" type="text" disabled>
+
+            <label for="fecha">Fecha</label>
+            <input id="fecha" name="fecha" type="date" required>
+
+            <label for="hora">Hora</label>
+            <input id="hora" name="hora" type="time" min="08:00" max="18:00" required>
+
+            <p id="mensaje-turno" class="mensaje-turno error" role="status" hidden></p>
+            <button type="submit" class="boton">Guardar cambios</button>
+            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+        </form>
+    `, { clase: "modal-login tarjeta-registro" });
+
+  const form = modal.querySelector("#form-turno-edit");
+
+  form.elements.medico.value = turno.medico;
+  form.elements.fecha.value = turno.fecha;
+  form.elements.hora.value = turno.hora;
+
+  const mensaje = modal.querySelector("#mensaje-turno");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    mensaje.hidden = true;
+
+    try {
+      const res = await fetch(`${API_URL}/reservas/admin/${turno.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fecha: form.elements.fecha.value,
+          hora: form.elements.hora.value,
+        }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        mensaje.textContent = error ?? "No se pudo editar el turno";
+        mensaje.hidden = false;
+        return;
+      }
+      modal.close();
+      cargarTurnos();
+    } catch (error) {
+      mensaje.textContent = "No se pudo conectar con el servidor";
+      mensaje.hidden = false;
+      console.error(error);
+    }
+  });
 }
 
 const botonAgregar = document.getElementById("btn-add");

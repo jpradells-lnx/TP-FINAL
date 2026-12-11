@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { parseId, parseDni } from "../utils/validaciones.js";
+import { parseId, parseDni, validarFechaHoraTurno } from "../utils/validaciones.js";
 import { getPacientePorDni } from "../db/queries/pacientes_query.js";
 import { existeMedico } from "../db/queries/medicos_query.js";
-import { reservarTurno, getTurnosAdmin, agregarTurno } from "../db/queries/turnos_query.js";
+import { reservarTurno, getTurnosAdmin, agregarTurno, getTurno, editarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
@@ -60,16 +60,8 @@ router.post('/admin', async (req, res) => {
     const medico = parseId(idMedico);
     if (medico === null) return res.status(400).json({ error: "ID de médico inválido" });
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") || Number.isNaN(Date.parse(fecha))
-        || new Date(fecha).toISOString().slice(0, 10) !== fecha) {
-        return res.status(400).json({ error: "Fecha inválida" });
-    }
-    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
-    if (fecha < hoy) return res.status(400).json({ error: "La fecha no puede ser pasada" });
-
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora ?? "") || hora < "08:00" || hora > "18:00") {
-        return res.status(400).json({ error: "Hora inválida: el horario de atención es de 08:00 a 18:00" });
-    }
+    const errorFechaHora = validarFechaHoraTurno(fecha, hora);
+    if (errorFechaHora) return res.status(400).json({ error: errorFechaHora });
 
     try {
         if (!(await existeMedico(medico))) return res.status(404).json({ error: "Médico no encontrado" });
@@ -81,6 +73,33 @@ router.post('/admin', async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Error al crear el turno" });
+    }
+});
+
+// Body: { fecha: "YYYY-MM-DD", hora: "HH:MM" }
+// Cambia la fecha y hora de un turno. No se pueden editar turnos ya reservados.
+router.patch("/admin/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID de turno inválido" });
+
+    const { fecha, hora } = req.body ?? {};
+    const errorFechaHora = validarFechaHoraTurno(fecha, hora);
+    if (errorFechaHora) return res.status(400).json({ error: errorFechaHora });
+
+    try {
+        const actual = await getTurno(id);
+        if (!actual) return res.status(404).json({ error: "Turno no encontrado" });
+        if (actual.estado === "reservado") {
+            return res.status(409).json({ error: "No se puede editar un turno ya reservado" });
+        }
+
+        const turno = await editarTurno({ idTurno: id, fecha, hora });
+        if (!turno) return res.status(409).json({ error: "El médico ya tiene un turno en esa fecha y hora" });
+
+        res.json(turno);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Error al editar el turno" });
     }
 });
 

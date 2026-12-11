@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import especialidadesRouter from "./routes/esp_endpoints.js";
 import medicosRouter from "./routes/medicos_endpoints.js";
-import reservasRouter from "./routes/reservas_endpoints.js";
+import turnosRouter from "./routes/turnos_endpoints.js";
 import pacientesRouter from "./routes/pacientes_endpoints.js";
 const app = express();
 const PORT = process.env.PORT || process.env.BACKEND_PORT || 3000;
@@ -12,7 +12,7 @@ app.use(express.json());
 
 app.use("/api/especialidades", especialidadesRouter);
 app.use("/api/medicos", medicosRouter);
-app.use("/api/reservas", reservasRouter);
+app.use("/api/reservas", turnosRouter);
 app.use("/api/pacientes", pacientesRouter);
 
 app.use((req, res) => {

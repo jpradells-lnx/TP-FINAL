@@ -111,3 +111,30 @@ export async function agregarTurno({ idMedico, fecha, hora }) {
     );
     return result.rows[0];
 }
+
+export async function getTurno(idTurno) {
+    const result = await db.query(`SELECT id, estado FROM turnos WHERE id = $1`, [idTurno]);
+    return result.rows[0];
+}
+
+// Cambia fecha y hora de un turno. Devuelve undefined si no existe
+// o si el médico ya tiene otro turno en esa fecha y hora.
+export async function editarTurno({ idTurno, fecha, hora }) {
+    const result = await db.query(`
+        UPDATE turnos t
+        SET fecha = $2, hora = $3
+        WHERE t.id = $1
+          AND NOT EXISTS (
+              SELECT 1 FROM turnos o
+              WHERE o.medico_asociado = t.medico_asociado
+                AND o.fecha = $2 AND o.hora = $3 AND o.id <> t.id
+          )
+        RETURNING
+            t.id,
+            TO_CHAR(t.fecha, 'YYYY-MM-DD') AS fecha,
+            TO_CHAR(t.hora, 'HH24:MI') AS hora,
+            t.estado`,
+        [idTurno, fecha, hora]
+    );
+    return result.rows[0];
+}
