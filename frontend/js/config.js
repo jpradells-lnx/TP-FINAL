@@ -1,3 +1,3 @@
-const API_URL = location.hostname === "localhost"
-    ? "http://localhost:3000/api"
-    : "https://tp-final-f622.onrender.com/api";
+const API_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:3000/api'
+    : 'https://tp-final-f622.onrender.com/api';

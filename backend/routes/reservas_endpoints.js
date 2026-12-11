@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { parseId, parseDni } from "../utils/validaciones.js";
 import { getPacientePorDni } from "../db/queries/pacientes_query.js";
-import { reservarTurno } from "../db/queries/turnos_query.js";
+import { reservarTurno, getTurnosAdmin } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
@@ -40,6 +40,15 @@ router.post("/", async (req, res) => {
         return res.status(409).json({ error });
     }
     res.status(201).json({ ...reservado, paciente });
+});
+
+router.get('/admin', async (req, res) => {
+  try {
+    res.json(await getTurnosAdmin());
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al obtener los turnos' });
+  }
 });
 
 export default router;

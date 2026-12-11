@@ -1612,3 +1612,38 @@ input[type="number"] {
     transform: translateY(-2px);
 }
 /* Fin de "Gestión de usuarios" */
+
+#lista-turnos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.turno-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: white;
+    color: #222;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.turno-fecha { font-weight: bold; }
+.turno-paciente { color: #666; }
+
+.turno-estado {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    background: #eee;
+}
+
+.turno-estado.libre { background: #d4f4dd; color: #1b6b32; }
+.turno-estado.reservado { background: #dbe8ff; color: #1d4ed8; }
+.turno-estado.cancelado { background: #fde2e2; color: #b91c1c; }

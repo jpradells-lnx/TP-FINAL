@@ -74,3 +74,21 @@ export async function eliminarTurno({idTurno}){
     const result = await db.query(`UPDATE turnos SET estado = 'cancelado', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }
+
+// query para obtener todos los turnos para poder gestionarlos desde admin
+export async function getTurnosAdmin() {
+    const result = await db.query(`
+        SELECT
+            t.id,
+            TO_CHAR(t.fecha, 'YYYY-MM-DD') AS fecha,
+            TO_CHAR(t.hora, 'HH24:MI') AS hora,
+            t.estado,
+            m.nombre || ' ' || m.apellido AS medico,
+            p.nombre || ' ' || p.apellido AS paciente
+        FROM turnos t
+        JOIN medicos m ON m.id = t.medico_asociado
+        LEFT JOIN pacientes p ON p.id = t.paciente_asociado
+        ORDER BY t.fecha, t.hora`
+    );
+    return result.rows;
+}
