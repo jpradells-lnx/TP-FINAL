@@ -71,7 +71,7 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
 }
 
 export async function eliminarTurno({idTurno}){
-    const result = await db.query(`UPDATE turnos SET estado = 'cancelado', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
+    const result = await db.query(`UPDATE turnos SET estado = 'libre', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }
 
