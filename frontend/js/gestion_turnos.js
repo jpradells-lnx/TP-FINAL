@@ -31,4 +31,90 @@ async function cargarTurnos() {
   }
 }
 
+const botonAgregar = document.getElementById("btn-add");
+
+function abrirFormTurno() {
+  const modal = abrirModal(`
+        <h2>Agregar turno</h2>
+        <form id="form-turno">
+            <label for="especialidad">Especialidad</label>
+            <select id="especialidad" name="especialidad" required disabled>
+                <option value="">Cargando especialidades...</option>
+            </select>
+
+            <label for="idMedico">Médico (opcional)</label>
+            <select id="idMedico" name="idMedico" disabled>
+                <option value="">Elegí una especialidad</option>
+            </select>
+
+            <label for="fecha">Fecha</label>
+            <input id="fecha" name="fecha" type="date" required>
+
+            <label for="hora">Hora</label>
+            <input id="hora" name="hora" type="time" step="900" required>
+
+            <p id="mensaje-turno" class="mensaje-turno error" role="status" hidden></p>
+            <button type="submit" class="boton">Agregar</button>
+            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+        </form>
+    `, { clase: "modal-login tarjeta-registro" });
+
+  const form = modal.querySelector("#form-turno");
+  const mensaje = modal.querySelector("#mensaje-turno");
+  const selectEsp = form.elements.especialidad;
+  const selectMed = form.elements.idMedico;
+
+  form.elements.fecha.min = new Date().toISOString().slice(0, 10);
+
+  function mostrarError(texto) {
+    mensaje.textContent = texto;
+    mensaje.hidden = false;
+  }
+
+  (async () => {
+    try {
+      const res = await fetch(`${API_URL}/especialidades`);
+      if (!res.ok) throw new Error("Error " + res.status);
+      const especialidades = await res.json();
+      selectEsp.replaceChildren(new Option("Elegí una especialidad", ""));
+      especialidades.forEach((esp) => selectEsp.append(new Option(esp.nombre, esp.id)));
+      selectEsp.disabled = false;
+    } catch (error) {
+      selectEsp.replaceChildren(new Option("No se pudieron cargar", ""));
+      mostrarError("No se pudieron cargar las especialidades");
+      console.error(error);
+    }
+  })();
+
+  // Al elegir especialidad se cargan sus médicos
+  selectEsp.addEventListener("change", async () => {
+    mensaje.hidden = true;
+    selectMed.disabled = true;
+    if (!selectEsp.value) {
+      selectMed.replaceChildren(new Option("Elegí una especialidad", ""));
+      return;
+    }
+    selectMed.replaceChildren(new Option("Cargando médicos...", ""));
+    try {
+      const res = await fetch(`${API_URL}/medicos?especialidad=${selectEsp.value}`);
+      if (!res.ok) throw new Error("Error " + res.status);
+      const medicos = await res.json();
+      selectMed.replaceChildren(new Option("Cualquier médico", ""));
+      medicos.forEach((m) => selectMed.append(new Option(`${m.nombre} ${m.apellido}`, m.id)));
+      selectMed.disabled = false;
+    } catch (error) {
+      selectMed.replaceChildren(new Option("No se pudieron cargar", ""));
+      mostrarError("No se pudieron cargar los médicos");
+      console.error(error);
+    }
+  });
+
+  // TODO: el envío se conecta cuando exista el endpoint para crear turnos
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+  });
+}
+
+botonAgregar.addEventListener("click", abrirFormTurno);
+
 cargarTurnos();
