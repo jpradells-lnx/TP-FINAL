@@ -950,6 +950,12 @@ input[type="number"] {
     transition: box-shadow 0.3s ease;
 }
 
+.tarjeta-registro input:disabled {
+    background-color: #e9ecef;
+    color: #6c757d;
+    cursor: not-allowed;
+}
+
 .tarjeta-registro textarea {
     min-height: 100px;
     resize: vertical;
@@ -1631,6 +1637,20 @@ input[type="number"] {
     color: #222;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+#lista-turnos .turno-card { position: relative; }
+
+.turno-editar {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.turno-eliminar {
+    position: absolute;
+    top: 50px;
+    right: 12px;
 }
 
 .turno-fecha { font-weight: bold; }

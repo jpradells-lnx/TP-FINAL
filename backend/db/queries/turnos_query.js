@@ -71,7 +71,7 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
 }
 
 export async function eliminarTurno({idTurno}){
-    const result = await db.query(`UPDATE turnos SET estado = 'cancelado', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
+    const result = await db.query(`UPDATE turnos SET estado = 'libre', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }
 
@@ -91,4 +91,59 @@ export async function getTurnosAdmin() {
         ORDER BY t.fecha, t.hora`
     );
     return result.rows;
+}
+
+// Crea un turno libre. Devuelve undefined si el médico ya tiene un turno en esa fecha y hora.
+export async function agregarTurno({ idMedico, fecha, hora }) {
+    const result = await db.query(`
+        INSERT INTO turnos (hora, fecha, estado, medico_asociado)
+        SELECT $1, $2, 'libre', $3
+        WHERE NOT EXISTS (
+            SELECT 1 FROM turnos
+            WHERE medico_asociado = $3 AND fecha = $2 AND hora = $1
+        )
+        RETURNING
+            id,
+            TO_CHAR(fecha, 'YYYY-MM-DD') AS fecha,
+            TO_CHAR(hora, 'HH24:MI') AS hora,
+            estado`,
+        [hora, fecha, idMedico]
+    );
+    return result.rows[0];
+}
+
+export async function getTurno(idTurno) {
+    const result = await db.query(`SELECT id, estado FROM turnos WHERE id = $1`, [idTurno]);
+    return result.rows[0];
+}
+
+// Cambia fecha y hora de un turno. Devuelve undefined si no existe
+// o si el médico ya tiene otro turno en esa fecha y hora.
+export async function editarTurno({ idTurno, fecha, hora }) {
+    const result = await db.query(`
+        UPDATE turnos t
+        SET fecha = $2, hora = $3
+        WHERE t.id = $1
+          AND NOT EXISTS (
+              SELECT 1 FROM turnos o
+              WHERE o.medico_asociado = t.medico_asociado
+                AND o.fecha = $2 AND o.hora = $3 AND o.id <> t.id
+          )
+        RETURNING
+            t.id,
+            TO_CHAR(t.fecha, 'YYYY-MM-DD') AS fecha,
+            TO_CHAR(t.hora, 'HH24:MI') AS hora,
+            t.estado`,
+        [idTurno, fecha, hora]
+    );
+    return result.rows[0];
+}
+
+// Borra un turno que no esté reservado. Devuelve la cantidad de filas borradas.
+export async function borrarTurno(idTurno) {
+    const result = await db.query(
+        "DELETE FROM turnos WHERE id = $1 AND estado <> 'reservado'",
+        [idTurno]
+    );
+    return result.rowCount;
 }

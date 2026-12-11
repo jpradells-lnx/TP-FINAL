@@ -57,3 +57,19 @@ export function validarMedico(nombre, apellido, especialidad, fechaDeNacimiento,
         mail: mailLimpio,
     };
 }
+
+// Valida fecha "YYYY-MM-DD" (existente y no pasada) y hora "HH:MM" dentro del horario
+// de atención (08:00 a 18:00). Devuelve un mensaje de error o null si es válido.
+export function validarFechaHoraTurno(fecha, hora) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "") || Number.isNaN(Date.parse(fecha))
+        || new Date(fecha).toISOString().slice(0, 10) !== fecha) {
+        return "Fecha inválida";
+    }
+    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+    if (fecha < hoy) return "La fecha no puede ser pasada";
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora ?? "") || hora < "08:00" || hora > "18:00") {
+        return "Hora inválida: el horario de atención es de 08:00 a 18:00";
+    }
+    return null;
+}
