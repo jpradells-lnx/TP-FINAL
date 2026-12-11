@@ -92,3 +92,22 @@ export async function getTurnosAdmin() {
     );
     return result.rows;
 }
+
+// Crea un turno libre. Devuelve undefined si el médico ya tiene un turno en esa fecha y hora.
+export async function agregarTurno({ idMedico, fecha, hora }) {
+    const result = await db.query(`
+        INSERT INTO turnos (hora, fecha, estado, medico_asociado)
+        SELECT $1, $2, 'libre', $3
+        WHERE NOT EXISTS (
+            SELECT 1 FROM turnos
+            WHERE medico_asociado = $3 AND fecha = $2 AND hora = $1
+        )
+        RETURNING
+            id,
+            TO_CHAR(fecha, 'YYYY-MM-DD') AS fecha,
+            TO_CHAR(hora, 'HH24:MI') AS hora,
+            estado`,
+        [hora, fecha, idMedico]
+    );
+    return result.rows[0];
+}
