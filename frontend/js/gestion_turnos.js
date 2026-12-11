@@ -109,9 +109,31 @@ function abrirFormTurno() {
     }
   });
 
-  // TODO: el envío se conecta cuando exista el endpoint para crear turnos
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    mensaje.hidden = true;
+
+    try {
+      const res = await fetch(`${API_URL}/reservas/admin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idMedico: selectMed.value,
+          fecha: form.elements.fecha.value,
+          hora: form.elements.hora.value,
+        }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        mostrarError(error ?? "No se pudo agregar el turno");
+        return;
+      }
+      modal.close();
+      cargarTurnos();
+    } catch (error) {
+      mostrarError("No se pudo conectar con el servidor");
+      console.error(error);
+    }
   });
 }
 
