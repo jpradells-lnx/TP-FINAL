@@ -117,12 +117,23 @@ async function iniciar() {
             "error"
         );
 
+        const mensaje = document.getElementById("mensajeTurno");
+
+        const linkLogin = document.createElement("a");
+        linkLogin.href = "#";
+        linkLogin.innerText = "Iniciar sesión";
+        linkLogin.className = "link-registro";
+
+        linkLogin.addEventListener("click", (event) => {
+            event.preventDefault();
+            document.getElementById("linkYo").click();
+        });
         const linkRegistro = document.createElement("a");
         linkRegistro.href = "registro.html";
         linkRegistro.innerText = "¿No tenés cuenta? Registrate acá.";
         linkRegistro.className = "link-registro";
 
-        document.getElementById("mensajeTurno").appendChild(linkRegistro);
+        mensaje.append(linkLogin, linkRegistro);
 
         return;
     }

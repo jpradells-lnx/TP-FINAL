@@ -1063,9 +1063,12 @@ input[type="number"] {
 /* Modal genérico (js/modal.js) */
 .modal {
     margin: auto;
-    max-width: 95%;
+    max-width: 95vw;
     max-height: 90vh;
+    max-height: 90dvh;
     box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .modal::backdrop {
@@ -1400,22 +1403,28 @@ input[type="number"] {
 }
 
 /* Lista de usuarios en "Gestión de usuarios" */
-.usuarios {
+/* Contenedores generales */
+.usuarios, #lista-turnos {
     max-width: 1100px;
     margin: 24px auto;
     padding: 0 16px;
 }
 
-.usuarios-lista {
+/* Distribución de las tarjetas */
+.usuarios-lista, #lista-turnos {
     list-style: none;
-    margin: 0;
-    padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 18px;
 }
 
-.usuario-item {
+.usuarios-lista {
+    margin: 0;
+    padding: 0;
+}
+
+/* Estilo de cada tarjeta */
+.usuario-item, .turno-card {
     padding: 22px 24px;
     background-color: #ffffff;
     border: 2px solid #192d78;
@@ -1426,7 +1435,8 @@ input[type="number"] {
                 transform 0.3s ease;
 }
 
-.usuario-item:hover {
+/* Efecto hover de cada tarjeta */
+.usuario-item:hover, .turno-card:hover {
     background-color: #f5f7ff;
     box-shadow: 0 5px 15px rgba(25, 45, 120, 0.12);
     transform: translateY(-3px);
@@ -1477,17 +1487,21 @@ input[type="number"] {
     margin: 0;
 }
 /*Edicion Usuario*/
+
+/* Modal de edición de usuarios */
 #dialog-editar-usuario {
     width: 500px;
-    max-width: 90vw;
+    max-width: 95vw;
     max-height: 90vh;
+    max-height: 90dvh;
     box-sizing: border-box;
     margin: auto;
     padding: 0;
     background-color: white;
     border: 2px solid #192d78;
     border-radius: 16px;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 #dialog-editar-usuario::backdrop {
@@ -1537,11 +1551,12 @@ input[type="number"] {
     box-shadow: 0 0 0 3px rgba(49, 86, 190, 0.25);
 }
 
-.usuario-dialog-acciones {
+/* Botones del modal */
+#form-editar-usuario .usuario-dialog-acciones {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-top: 18px;
+    margin-top: 10px;
 }
 
 #form-editar-usuario button {
@@ -1549,9 +1564,11 @@ input[type="number"] {
     padding: 12px 20px;
     border: 2px solid #192d78;
     border-radius: 30px;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     cursor: pointer;
+    box-sizing: border-box;
+    flex-shrink: 0;
     transition: background-color 0.3s ease,
                 box-shadow 0.3s ease;
 }
@@ -1574,7 +1591,132 @@ input[type="number"] {
 #cancelar-edicion:hover {
     background-color: #e8eeff;
 }
-/* Botón de eliminar usuario de la lista */
+
+/* Responsive exclusivo del modal de usuarios */
+@media (max-height: 800px), (max-width: 600px) {
+
+    #form-editar-usuario {
+        padding: 20px;
+        gap: 12px;
+    }
+
+    #form-editar-usuario h3 {
+        font-size: 22px;
+        padding: 16px;
+        margin: -20px -20px 8px;
+    }
+
+    #form-editar-usuario input {
+        padding: 10px;
+    }
+
+    #form-editar-usuario .usuario-dialog-acciones {
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    #form-editar-usuario button {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        font-size: 16px;
+        padding: 10px;
+    }
+}
+/* Adaptación del modal a pantallas pequeñas */
+/* ================= RESPONSIVE MODALES ================= */
+
+#dialog-editar-usuario {
+    width: 500px;
+    max-width: 90vw;
+    max-height: 90vh;
+    /* ... */
+}
+.modal-acciones,
+.usuario-dialog-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.modal-acciones .boton {
+    margin: 0;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+/* Monitores pequeños */
+@media (max-height: 800px) {
+
+    .modal {
+        max-height: 92vh;
+        max-height: 92dvh;
+    }
+
+    .modal.tarjeta-registro h2 {
+        padding: 14px;
+        margin-bottom: 18px;
+    }
+
+    .modal.tarjeta-registro input,
+    .modal.tarjeta-registro select,
+    .modal.tarjeta-registro textarea {
+        margin-bottom: 10px;
+        padding: 10px;
+    }
+
+    .modal.tarjeta-registro textarea {
+        min-height: 65px;
+    }
+
+    .modal .boton {
+        height: auto;
+        min-height: 42px;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .modal-acciones {
+        gap: 10px;
+    }
+
+    .footer {
+        position: static;
+    }
+}
+
+/* Pantallas angostas */
+@media (max-width: 600px) {
+
+    .panel-acciones {
+        padding: 16px;
+    }
+
+    .panel-acciones .panel-boton {
+        width: 100%;
+    }
+
+    .panel-cuerpo {
+        padding: 20px 16px;
+    }
+
+    .descripcion,
+    .panel-datos {
+        min-width: 0;
+    }
+
+    .usuario-acciones {
+        flex-wrap: wrap;
+    }
+
+    .usuario-acciones button {
+        flex: 1;
+    }
+}
+
+/*botones editar y eliminar*/
+/* Botón eliminar usuario */
 .usuario-eliminar {
     padding: 8px 18px;
     border-radius: 8px;
@@ -1584,10 +1726,7 @@ input[type="number"] {
     color: #a12626;
     font-size: 14px;
     font-weight: 600;
-    transition: background-color 0.3s ease,
-                color 0.3s ease,
-                box-shadow 0.3s ease,
-                transform 0.3s ease;
+    transition: all 0.3s ease;
 }
 
 .usuario-eliminar:hover {
@@ -1596,7 +1735,8 @@ input[type="number"] {
     box-shadow: 0 4px 10px rgba(161, 38, 38, 0.15);
     transform: translateY(-2px);
 }
-/* Botón de editar usuario de la lista */
+
+/* Botón editar usuario */
 .usuario-editar {
     padding: 8px 18px;
     border-radius: 8px;
@@ -1606,9 +1746,7 @@ input[type="number"] {
     color: white;
     font-size: 14px;
     font-weight: 600;
-    transition: background-color 0.3s ease,
-                box-shadow 0.3s ease,
-                transform 0.3s ease;
+    transition: all 0.3s ease;
 }
 
 .usuario-editar:hover {
@@ -1619,14 +1757,14 @@ input[type="number"] {
 }
 /* Fin de "Gestión de usuarios" */
 
-#lista-turnos {
+/*#lista-turnos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 16px;
     max-width: 1100px;
     margin: 24px auto;
     padding: 0 16px;
-}
+}*/
 
 .turno-card {
     display: flex;
@@ -1667,3 +1805,95 @@ input[type="number"] {
 .turno-estado.libre { background: #d4f4dd; color: #1b6b32; }
 .turno-estado.reservado { background: #dbe8ff; color: #1d4ed8; }
 .turno-estado.cancelado { background: #fde2e2; color: #b91c1c; }
+
+/* MODAL AGREGAR USUARIO */
+
+.modal-agregar-usuario {
+    width: 95%;
+    max-width: 720px;
+    max-height: 90dvh;
+    margin: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#formAgregarUsuario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 12px;
+}
+
+#formAgregarUsuario .campo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+#formAgregarUsuario .campo-completo {
+    grid-column: 1 / -1;
+}
+
+#formAgregarUsuario input,
+#formAgregarUsuario textarea {
+    margin-bottom: 0;
+    padding: 10px 12px;
+}
+
+#formAgregarUsuario textarea {
+    min-height: 65px;
+}
+
+#formAgregarUsuario .modal-acciones {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+#formAgregarUsuario .modal-acciones .boton {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    margin: 0;
+}
+
+#mensajeAgregarUsuario {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    margin: 0;
+}
+
+#mensajeAgregarUsuario:empty {
+    display: none;
+}
+/* Pantallas muy pequeñas */
+
+@media (max-width: 480px) {
+    #formAgregarUsuario {
+        grid-template-columns: 1fr;
+    }
+
+    #formAgregarUsuario .boton {
+        font-size: 15px;
+    }
+}
+
+#mensajeRegistro {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    margin: 10px 0 0;
+}
+
+#mensajeRegistro:empty {
+    display: none;
+}
+
+#mensajeRegistro.error,
+#mensajeRegistro.exito {
+    display: block;
+}

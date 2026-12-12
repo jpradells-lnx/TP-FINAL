@@ -1,3 +1,4 @@
+import { agregarPaciente } from "./registro.js";
 const lista = document.getElementById("lista-usuarios");
 
 async function cargarUsuarios() {
@@ -59,6 +60,97 @@ async function cargarUsuarios() {
     });
 }
 
+const botonUsu = document.getElementById("btn-usuario");
+
+botonUsu.addEventListener("click", abrirFormUsuario);
+
+function abrirFormUsuario() {
+    const modal = document.createElement("dialog");
+    modal.className = "modal modal-login tarjeta-registro modal-agregar-usuario";
+    modal.innerHTML = `
+    <h2>Agregar usuario</h2>
+
+    <form id="formAgregarUsuario">
+
+        <div class="campo">
+            <label>DNI</label>
+            <input name="dni" maxlength="8" required>
+        </div>
+
+        <div class="campo">
+            <label>Fecha de nacimiento</label>
+            <input name="fechaNacimiento" type="date" required>
+        </div>
+
+        <div class="campo">
+            <label>Nombre</label>
+            <input name="nombre" required>
+        </div>
+
+        <div class="campo">
+            <label>Apellido</label>
+            <input name="apellido" required>
+        </div>
+
+        <div class="campo campo-completo">
+            <label>Contraseña</label>
+            <input name="contra" type="password" required>
+        </div>
+
+        <div class="campo campo-completo">
+            <label>Historia clínica</label>
+            <textarea name="historiaClinica"></textarea>
+        </div>
+
+        <p id="mensajeAgregarUsuario" class="campo-completo"></p>
+
+        <div class="modal-acciones campo-completo">
+            <button type="submit" class="boton">
+                Agregar
+            </button>
+
+            <button type="button" class="boton boton-secundario"
+                data-cerrar-modal>
+                Cancelar
+            </button>
+        </div>
+
+    </form>
+`;
+    document.body.appendChild(modal);
+    modal.showModal();
+
+    const form = modal.querySelector("form");
+
+    modal.querySelector("[data-cerrar-modal]")
+        .addEventListener("click", () => modal.close());
+
+    modal.addEventListener("close", () => modal.remove());
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const agregado = await agregarPaciente(
+            form.dni.value,
+            form.contra.value,
+            form.nombre.value,
+            form.apellido.value,
+            form.fechaNacimiento.value,
+            form.historiaClinica.value,
+            "mensajeAgregarUsuario",
+            "formAgregarUsuario"
+        );
+
+        if (agregado) {
+        cargarUsuarios();
+
+        setTimeout(() => {
+            modal.close();
+        }, 2000);
+    }
+    });
+}
+
 async function eliminarUsuario(id) {
     const res = await fetch(`${API_URL}/pacientes/${id}`, {
         method: "DELETE"
@@ -75,6 +167,7 @@ const form = document.getElementById("form-editar-usuario");
 let usuarioEditando = null;
 
 function abrirEdicion(u) {
+
     usuarioEditando = u;
     form.nombre.value = u.nombre;
     form.apellido.value = u.apellido;
@@ -107,3 +200,4 @@ form.addEventListener("submit", async (e) => {
 });
 
 cargarUsuarios();
+agregarUsuario();
