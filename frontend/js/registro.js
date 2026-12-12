@@ -1,5 +1,10 @@
-async function agregarPaciente(dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica) {
-    const mensaje = document.getElementById("mensajeRegistro");
+export async function agregarPaciente(
+    dni, contra, nombre, apellido,
+    fechaDeNacimiento, historiaClinica,
+    idMensaje = "mensajeRegistro",
+    idFormulario = "formPaciente"
+) {
+    const mensaje = document.getElementById(idMensaje);
 
     try {
         const respuesta = await fetch(`${API_URL}/pacientes`, {
@@ -26,18 +31,22 @@ async function agregarPaciente(dni, contra, nombre, apellido, fechaDeNacimiento,
         mensaje.textContent = "¡Paciente registrado correctamente!";
         mensaje.className = "mensaje-turno exito";
 
-        document.getElementById("formPaciente").reset();
+        document.getElementById(idFormulario)?.reset();
+        return true;
+
 
     } catch (error) {
         mensaje.textContent = "No se pudo conectar con el servidor";
         mensaje.className = "mensaje-turno error";
         console.error(error);
+        return false;
+
     }
 }
 
 const formulario = document.getElementById("formPaciente");
 
-formulario.addEventListener("submit", (event) => {
+formulario?.addEventListener("submit", (event) => {
     event.preventDefault();
 
     const dni = document.getElementById("dni").value;

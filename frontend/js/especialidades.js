@@ -31,8 +31,14 @@ function abrirFormEspecialidad(esp = null) {
                 placeholder="Duración en minutos" required>
 
             <p id="mensaje-esp" class="mensaje-turno error" role="status" hidden></p>
-            <button type="submit" class="boton">${editando ? "Guardar cambios" : "Agregar"}</button>
-            <button type="button" data-cerrar-modal class="boton boton-secundario">Cancelar</button>
+            <div class="modal-acciones">
+                <button type="submit" class="boton">
+                    ${editando ? "Guardar cambios" : "Agregar"}
+                </button>
+                <button type="button" data-cerrar-modal class="boton boton-secundario">
+                    Cancelar
+                </button>
+            </div>
         </form>
     `, { clase: "modal-login tarjeta-registro" });
 
