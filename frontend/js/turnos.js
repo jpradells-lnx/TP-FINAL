@@ -231,9 +231,6 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
     botonPedir.disabled = true;
     ocultarMensajeSacarTurno();
 
-    const btnRegistro = document.getElementById("botonPedir");
-    btnRegistro.hidden = true;
-
     try {
         const respuesta = await fetch(`${API_URL}/reservas`, {
             method: "POST",
@@ -264,6 +261,11 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
             "exito"
         );
 
+        setTimeout(() => {
+        ocultarMensajeSacarTurno();
+        botonPedir.disabled = false;
+        botonPedir.hidden = false;
+        }, 5000);
         // Refresca la lista para que el turno reservado deje de aparecer
         if (selectMedico.value) {
         await cargarTurnoMedico(selectMedico.value);
