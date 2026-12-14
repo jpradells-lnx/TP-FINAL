@@ -185,3 +185,8 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
     ├── styles.css
     └── js/                # un script por página, más config.js (URL del API), sesion.js (login) y modal.js
 ```
+Capturas de Pantalla de su funcionamiento:
+![alt text](img/image.png)
+![alt text](img/image-1.png)
+![alt text](img/image-2.png)
+![alt text](img/image-3.png)

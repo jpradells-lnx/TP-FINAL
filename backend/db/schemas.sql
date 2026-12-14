@@ -35,5 +35,5 @@ hora TIME NOT NULL,
 fecha DATE NOT NULL,
 estado VARCHAR(20) NOT NULL,
 paciente_asociado INT REFERENCES pacientes(id),
-medico_asociado INT REFERENCES medicos(id) ON DELETE CASCADE
+medico_asociado INT NOT NULL REFERENCES medicos(id) ON DELETE CASCADE
 );

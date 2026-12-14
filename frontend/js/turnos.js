@@ -231,7 +231,7 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
     botonPedir.disabled = true;
     ocultarMensajeSacarTurno();
 
-    const btnRegistro = document.getElementById("btnRegistro");
+    const btnRegistro = document.getElementById("botonPedir");
     btnRegistro.hidden = true;
 
     try {
