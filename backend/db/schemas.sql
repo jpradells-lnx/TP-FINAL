@@ -14,7 +14,7 @@ nombre VARCHAR(50) NOT NULL,
 descripcion VARCHAR(1000),
 monto_consulta INT NOT NULL,
 duracion INT NOT NULL DEFAULT 30,
-medicosDisponibles BOOLEAN
+medicosDisponibles BOOLEAN DEFAULT TRUE
 );
 
 CREATE TABLE medicos (
