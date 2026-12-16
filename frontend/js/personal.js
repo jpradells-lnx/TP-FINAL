@@ -41,8 +41,8 @@ async function cargarDatos() {
             return;
         }
 
-        const nombre = paciente.nombre;
-        const apellido = paciente.apellido;
+        const nombre = datos.nombre;
+        const apellido = datos.apellido;
         const nombreFormateado = nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
         const apellidoFormateado = apellido.charAt(0).toUpperCase() + apellido.slice(1).toLowerCase();
         mostrar("pregunta", `¿Cómo te sentís hoy, ${nombreFormateado}?`);
