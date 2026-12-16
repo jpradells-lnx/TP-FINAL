@@ -10,6 +10,10 @@ const PORT = process.env.PORT || process.env.BACKEND_PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+app.get(["/", "/api"], (req, res) => {
+    res.json({ mensaje: "API de Turnos Médicos funcionando" });
+});
+
 app.use("/api/especialidades", especialidadesRouter);
 app.use("/api/medicos", medicosRouter);
 app.use("/api/reservas", reservasRouter);
@@ -28,6 +32,3 @@ app.use((err, req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor escuchando en http://localhost:${PORT}`);
 });
-
-// para la pagina del back
-app.get("/", (req, res) => res.json({ mensaje: "API de Turnos Médicos funcionando" }));
