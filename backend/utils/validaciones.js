@@ -73,3 +73,53 @@ export function validarFechaHoraTurno(fecha, hora) {
     }
     return null;
 }
+
+const REGEX_NOMBRE = /^[\p{L}][\p{L} '-]{0,49}$/u;
+const MAX_HISTORIA_CLINICA = 1000;
+const EDAD_MINIMA = 3;
+const MIN_CONTRA = 4;
+const MAX_CONTRA = 12;
+// Al menos una mayúscula, una minúscula, un número y un carácter especial (cualquier cosa que no sea letra ni número)
+const REGEX_CONTRA = /^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\d]).+$/u;
+
+// Devuelve un mensaje de error o null si es válida
+export function validarContra(contra) {
+    if (typeof contra !== "string" || contra.length < MIN_CONTRA || contra.length > MAX_CONTRA) {
+        return `La contraseña debe tener entre ${MIN_CONTRA} y ${MAX_CONTRA} caracteres`;
+    }
+    if (!REGEX_CONTRA.test(contra)) {
+        return "La contraseña debe tener al menos una mayúscula, una minúscula, un número y un carácter especial";
+    }
+    return null;
+}
+
+// Datos de un paciente (nombre y apellido ya sin espacios en los extremos).
+// Devuelve un mensaje de error o null si son válidos.
+export function validarDatosPersonales(nombre, apellido, fechaDeNacimiento) {
+    if (!REGEX_NOMBRE.test(nombre)) return "Nombre inválido";
+    if (!REGEX_NOMBRE.test(apellido)) return "Apellido inválido";
+
+    if (typeof fechaDeNacimiento !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fechaDeNacimiento)) {
+        return "Fecha de nacimiento inválida";
+    }
+    const [anio, mes, dia] = fechaDeNacimiento.split("-").map(Number);
+    const fecha = new Date(anio, mes - 1, dia);
+    if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia) {
+        return "Fecha de nacimiento inválida";
+    }
+    if (fecha > new Date()) return "La fecha de nacimiento no puede ser futura";
+
+    const fechaEdadMinima = new Date();
+    fechaEdadMinima.setFullYear(fechaEdadMinima.getFullYear() - EDAD_MINIMA);
+    if (fecha > fechaEdadMinima) return `El paciente debe tener al menos ${EDAD_MINIMA} años`;
+
+    return null;
+}
+
+// Devuelve un mensaje de error o null. Una historia vacía (null) es válida.
+export function validarHistoriaClinica(historiaClinica) {
+    if (historiaClinica && historiaClinica.length > MAX_HISTORIA_CLINICA) {
+        return `La historia clínica no puede superar los ${MAX_HISTORIA_CLINICA} caracteres`;
+    }
+    return null;
+}

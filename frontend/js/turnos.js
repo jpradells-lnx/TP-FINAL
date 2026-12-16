@@ -107,7 +107,7 @@ formTurno.addEventListener("submit", (event) => {
 });
 
 async function iniciar() {
-    const paciente = usuarioLoggeado();
+    const paciente = usuarioLogueado();
 
     if (!paciente) {
         botonPedir.disabled = true;
@@ -243,15 +243,9 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
             })
         });
         const datos = await respuesta.json();
-        console.log("Estado HTTP:", respuesta.status);
-        console.log("Respuesta del backend:", datos);
 
         if (!respuesta.ok) {
             mostrarMensajeSacarTurno(datos.error ?? "No se pudo sacar el turno.", "error");
-             if (respuesta.status === 404 &&
-                datos.error === "No hay ningún paciente registrado con ese DNI") {
-                btnRegistro.hidden = false;
-            }
             return;
         }
 
@@ -262,14 +256,14 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
         );
 
         setTimeout(() => {
-        ocultarMensajeSacarTurno();
-        botonPedir.disabled = false;
-        botonPedir.hidden = false;
+            ocultarMensajeSacarTurno();
+            botonPedir.disabled = false;
+            botonPedir.hidden = false;
         }, 5000);
         // Refresca la lista para que el turno reservado deje de aparecer
         if (selectMedico.value) {
-        await cargarTurnoMedico(selectMedico.value);
-}
+            await cargarTurnoMedico(selectMedico.value);
+        }
     } catch (err) {
         mostrarMensajeSacarTurno("No se pudo conectar con el servidor.", "error");
         console.error(err);

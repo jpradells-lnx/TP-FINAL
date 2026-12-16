@@ -1,4 +1,4 @@
-const paciente = usuarioLoggeado();
+const paciente = usuarioLogueado();
 const MAX_HISTORIA_CLINICA = 1000;
 let historiaActual = null;
 
@@ -93,21 +93,21 @@ function agregarTurnoPaciente(contenedor, turno) {
     contenedorEstado.appendChild(cardEstado);
 
     if (!pasado && estado === "reservado") {
-        const botonEliminar = document.createElement("button");
-        botonEliminar.innerText = "Cancelar Turno";
-        botonEliminar.className = "boton-cancelar";
-        botonEliminar.type = "button";
+        const botonCancelar = document.createElement("button");
+        botonCancelar.innerText = "Cancelar Turno";
+        botonCancelar.className = "boton-cancelar";
+        botonCancelar.type = "button";
 
-        botonEliminar.addEventListener("click", async () => {
-        const cancelado = await eliminarTurno(id);
+        botonCancelar.addEventListener("click", async () => {
+            const cancelado = await cancelarTurno(id);
 
-        if (cancelado) {
-        cardEstado.innerText = "cancelado";
-        cardEstado.className = "estado-turno estado-cancelado";
-        botonEliminar.remove();
-        }
-    });
-        contenedorEstado.appendChild(botonEliminar);
+            if (cancelado) {
+                cardEstado.innerText = "cancelado";
+                cardEstado.className = "estado-turno estado-cancelado";
+                botonCancelar.remove();
+            }
+        });
+        contenedorEstado.appendChild(botonCancelar);
     }
 
     detallesTurno.append(cardFecha, cardHora, cardEspecialidad, cardMedico, contenedorEstado);
@@ -135,7 +135,7 @@ async function cargarTurnos() {
                 </p>
             `;
             return;
-}
+        }
 
         contenedor.replaceChildren();
         turnos.forEach((turno) => agregarTurnoPaciente(contenedor, turno));
@@ -154,9 +154,9 @@ if (document.getElementById("pregunta")) {
     }
 }
 
-const editButton = document.getElementById("editHistoria");
-if (editButton) {
-    editButton.addEventListener("click", () => {
+const botonEditarHistoria = document.getElementById("editHistoria");
+if (botonEditarHistoria) {
+    botonEditarHistoria.addEventListener("click", () => {
         const modal = abrirModal(`
             <h2>Agregar a la historia clínica</h2>
             <form id="formHistoria">
@@ -208,7 +208,7 @@ if (editButton) {
     });
 }
 
-async function eliminarTurno(idTurno) {
+async function cancelarTurno(idTurno) {
     try {
         const respuesta = await fetch(`${API_URL}/pacientes/turnos/${idTurno}`, {
             method: "PATCH"

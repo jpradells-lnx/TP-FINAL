@@ -1,4 +1,4 @@
-import { agregarPaciente } from "./registro.js";
+import { crearPaciente } from "./registro.js";
 const lista = document.getElementById("lista-usuarios");
 
 async function cargarUsuarios() {
@@ -30,9 +30,9 @@ async function cargarUsuarios() {
         dni.className = "usuario-dni";
         dni.textContent = `DNI ${u.dni}`;
 
-        const fechaNacimiento = document.createElement("span");
-        fechaNacimiento.className = "usuario-fecha-nacimiento";
-        fechaNacimiento.textContent = `Fecha de nacimiento: ${u.fecha_nacimiento}`;
+        const fecha = document.createElement("span");
+        fecha.className = "usuario-fecha-nacimiento";
+        fecha.textContent = `Fecha de nacimiento: ${u.fecha_nacimiento}`;
 
         const botonEliminar = document.createElement("button");
         botonEliminar.className = "usuario-eliminar";
@@ -54,7 +54,7 @@ async function cargarUsuarios() {
 
         acciones.append(botonEliminar, botonEditar);
 
-        info.append(nombre, dni, fechaNacimiento);
+        info.append(nombre, dni, fecha);
         li.append(info, acciones);
         lista.append(li);
     });
@@ -79,7 +79,7 @@ function abrirFormUsuario() {
 
         <div class="campo">
             <label>Fecha de nacimiento</label>
-            <input name="fechaNacimiento" type="date" required>
+            <input name="fechaDeNacimiento" type="date" required>
         </div>
 
         <div class="campo">
@@ -130,12 +130,12 @@ function abrirFormUsuario() {
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const agregado = await agregarPaciente(
+        const agregado = await crearPaciente(
             form.dni.value,
             form.contra.value,
             form.nombre.value,
             form.apellido.value,
-            form.fechaNacimiento.value,
+            form.fechaDeNacimiento.value,
             form.historiaClinica.value,
             "mensajeAgregarUsuario",
             "formAgregarUsuario"
@@ -171,7 +171,7 @@ function abrirEdicion(u) {
     usuarioEditando = u;
     form.nombre.value = u.nombre;
     form.apellido.value = u.apellido;
-    form.fechaNacimiento.value = u.fecha_nacimiento;
+    form.fechaDeNacimiento.value = u.fecha_nacimiento;
     dialog.showModal();
 }
 
@@ -185,7 +185,7 @@ form.addEventListener("submit", async (e) => {
         body: JSON.stringify({
             nombre: form.nombre.value.trim(),
             apellido: form.apellido.value.trim(),
-            fechaNacimiento: form.fechaNacimiento.value,
+            fechaDeNacimiento: form.fechaDeNacimiento.value,
         }),
     });
 
@@ -200,4 +200,3 @@ form.addEventListener("submit", async (e) => {
 });
 
 cargarUsuarios();
-agregarUsuario();

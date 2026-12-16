@@ -44,7 +44,7 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
     const { nombre, apellido, especialidad, fechaDeNacimiento, mail } = req.body ?? {};
     const datos = validarMedico(nombre, apellido, especialidad, fechaDeNacimiento, mail);
-    if (!datos) return res.status(400).json({ error: "Datos invalidos" });
+    if (!datos) return res.status(400).json({ error: "Datos inválidos" });
 
     if (!(await existeEspecialidad(datos.especialidad))) {
         return res.status(404).json({ error: "Especialidad no encontrada" });
@@ -59,7 +59,7 @@ router.patch("/:id", async (req, res) => {
 
     const { nombre, apellido, especialidad, fechaDeNacimiento, mail } = req.body ?? {};
     const datos = validarMedico(nombre, apellido, especialidad, fechaDeNacimiento, mail);
-    if (!datos) return res.status(400).json({ error: "Datos invalidos" });
+    if (!datos) return res.status(400).json({ error: "Datos inválidos" });
 
     if (!(await existeEspecialidad(datos.especialidad))) {
         return res.status(404).json({ error: "Especialidad no encontrada" });

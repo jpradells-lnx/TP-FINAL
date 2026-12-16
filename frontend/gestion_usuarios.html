@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Usuarios</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -37,7 +38,7 @@
             <h3>Editar usuario</h3>
             <label>Nombre <input name="nombre" required></label>
             <label>Apellido <input name="apellido" required></label>
-            <label>Fecha de nacimiento <input name="fechaNacimiento" type="date" required></label>
+            <label>Fecha de nacimiento <input name="fechaDeNacimiento" type="date" required></label>
             <div class="usuario-dialog-acciones">
             <button type="button" id="cancelar-edicion">
                 Cancelar
@@ -50,6 +51,7 @@
     <section class="usuarios">
     <ul id="lista-usuarios" class="usuarios-lista"></ul>
     </section>
+    </main>
 
     <script src="js/config.js"></script>
     <script src="js/sesion.js"></script>

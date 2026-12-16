@@ -1,4 +1,4 @@
-const esPanelAdmin = document.getElementById("panelAdmin") !== null && usuarioLoggeado()?.rol === "admin";
+const esPanelAdmin = document.getElementById("panelAdmin") !== null && usuarioLogueado()?.rol === "admin";
 
 // #region Estado
 const contenedorEspecialidades = document.getElementById("especialidades");
@@ -416,13 +416,13 @@ function agregarEspecialidad(especialidad) {
     const eliminarEspecialidad = document.createElement("button");
     eliminarEspecialidad.className = "panel-boton panel-boton-eliminar";
     eliminarEspecialidad.innerText = "Eliminar especialidad";
-    eliminarEspecialidad.addEventListener("click", async () => { 
+    eliminarEspecialidad.addEventListener("click", async () => {
         const confirmar = confirm(
-        "¿Estás seguro de que querés eliminar esta especialidad?\n\n" +
-        "También se eliminarán todos los médicos y turnos asociados. " 
-    );
+            "¿Estás seguro de que querés eliminar esta especialidad?\n\n" +
+            "También se eliminarán todos los médicos y turnos asociados. "
+        );
 
-    if (!confirmar) return;
+        if (!confirmar) return;
         try {
             const respuesta = await fetch(`${API_URL}/especialidades/${id}`, {
                 method: "DELETE",
@@ -432,7 +432,8 @@ function agregarEspecialidad(especialidad) {
             card.remove();
         } catch (err) {
             alert(err.message);
-        }})
+        }
+    });
 
     const editarEspecialidad = document.createElement("button");
     editarEspecialidad.className = "panel-boton panel-boton-editar";
@@ -468,14 +469,14 @@ function agregarEspecialidad(especialidad) {
 
     cuerpo.append(crearDescripcion(descripcion), datos);
 
-  const acciones = document.createElement("div");
-acciones.className = "panel-acciones";
+    const acciones = document.createElement("div");
+    acciones.className = "panel-acciones";
 
-if (esPanelAdmin) {
-    acciones.append(eliminarEspecialidad, editarEspecialidad);
-} else {
-    acciones.append(sacarTurno);
-}
+    if (esPanelAdmin) {
+        acciones.append(eliminarEspecialidad, editarEspecialidad);
+    } else {
+        acciones.append(sacarTurno);
+    }
 
     detalles.append(encabezado, cuerpo, acciones);
 

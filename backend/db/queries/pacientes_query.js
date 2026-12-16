@@ -60,7 +60,7 @@ export async function actualizarHistoriaClinica(id, historiaClinica) {
 }
 
 // query para listar todos los pacientes (excepto el admin)
-export async function listarPacientes() {
+export async function getPacientes() {
     const { rows } = await db.query(
         `SELECT id, dni, nombre, apellido,
         to_char(fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento
@@ -72,7 +72,7 @@ export async function listarPacientes() {
 }
 
 // query para eliminar un paciente y liberar sus turnos asociados
-export async function eliminarPaciente({ idPaciente }) {
+export async function borrarPaciente({ idPaciente }) {
     const { rowCount } = await db.query(
         `WITH liberados AS (
              UPDATE turnos
@@ -87,11 +87,11 @@ export async function eliminarPaciente({ idPaciente }) {
 }
 
 // query para editar un usuario siendo admin
-export async function editarPaciente({ idPaciente, nombre, apellido, fechaNacimiento }) {
+export async function actualizarPaciente({ idPaciente, nombre, apellido, fechaDeNacimiento }) {
     const { rowCount } = await db.query(
         `UPDATE pacientes SET nombre = $2, apellido = $3, fecha_nacimiento = $4
          WHERE id = $1 AND rol <> 'admin'`,
-        [idPaciente, nombre, apellido, fechaNacimiento]
+        [idPaciente, nombre, apellido, fechaDeNacimiento]
     );
     return rowCount > 0;
 }
