@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseId, validarEspecialidad } from "../utils/validaciones.js";
-import { getEspecialidades, getEspecialidad, borrarEspecialidad, crearEspecialidad, actualizarEspecialidad } from "../db/queries.js";
+import { getEspecialidades, getEspecialidad, borrarEspecialidad, crearEspecialidad, actualizarEspecialidad } from "../db/queries/especialidades_query.js";
 
 const router = Router();
 
@@ -29,10 +29,9 @@ router.delete("/:id", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-    console.log(req.body)
     const { nombre, descripcion, monto, duracion } = req.body;
     const datos = validarEspecialidad(nombre, descripcion, monto, duracion);
-    if (!datos) return res.status(400).json({error: "Datos invalidos"});
+    if (!datos) return res.status(400).json({error: "Datos inválidos"});
 
     try {
         res.status(201).json(await crearEspecialidad(datos));
@@ -48,7 +47,7 @@ router.patch("/:id", async (req, res) => {
 
     const { nombre, descripcion, monto, duracion } = req.body;
     const datos = validarEspecialidad(nombre, descripcion, monto, duracion);
-    if (!datos) return res.status(400).json({ error: "Datos invalidos" });
+    if (!datos) return res.status(400).json({ error: "Datos inválidos" });
 
     try {
         const actualizada = await actualizarEspecialidad(id, datos);

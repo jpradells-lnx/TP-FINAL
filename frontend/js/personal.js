@@ -1,4 +1,4 @@
-const paciente = usuarioLoggeado();
+const paciente = usuarioLogueado();
 const MAX_HISTORIA_CLINICA = 1000;
 let historiaActual = null;
 
@@ -26,6 +26,9 @@ function calcularEdad(fecha) {
 
 function mostrarHistoria() {
     mostrar("historiaClinica", historiaActual ?? "No tenés historia clínica cargada.");
+
+    document.getElementById("historiaClinica")
+        .classList.add("historia-personal");
 }
 
 async function cargarDatos() {
@@ -38,14 +41,18 @@ async function cargarDatos() {
             return;
         }
 
-        mostrar("pregunta", `¿Cómo te sentís hoy, ${datos.nombre}?`);
-        mostrar("datoNombre", datos.nombre);
-        mostrar("datoApellido", datos.apellido);
+        const nombre = datos.nombre;
+        const apellido = datos.apellido;
+        const nombreFormateado = nombre.charAt(0).toUpperCase() + nombre.slice(1).toLowerCase();
+        const apellidoFormateado = apellido.charAt(0).toUpperCase() + apellido.slice(1).toLowerCase();
+        mostrar("pregunta", `¿Cómo te sentís hoy, ${nombreFormateado}?`);
+        mostrar("datoNombre", nombreFormateado);
+        mostrar("datoApellido", apellidoFormateado);
         mostrar("datoDni", datos.dni);
-        mostrar("datoFechaNacimiento", formatearFecha(datos.fechaDeNacimiento));
-        mostrar("datoEdad", `${calcularEdad(datos.fechaDeNacimiento)} años`);
+        mostrar("datoFechaNacimiento", formatearFecha(datos.fecha_nacimiento));
+        mostrar("datoEdad", `${calcularEdad(datos.fecha_nacimiento)} años`);
         mostrar("datoId", datos.id);
-        historiaActual = datos.historiaClinica;
+        historiaActual = datos.historia_clinica;
         mostrarHistoria();
     } catch (error) {
         mostrar("pregunta", "No se pudo conectar con el servidor");
@@ -86,21 +93,21 @@ function agregarTurnoPaciente(contenedor, turno) {
     contenedorEstado.appendChild(cardEstado);
 
     if (!pasado && estado === "reservado") {
-        const botonEliminar = document.createElement("button");
-        botonEliminar.innerText = "Cancelar Turno";
-        botonEliminar.className = "boton-cancelar";
-        botonEliminar.type = "button";
+        const botonCancelar = document.createElement("button");
+        botonCancelar.innerText = "Cancelar Turno";
+        botonCancelar.className = "boton-cancelar";
+        botonCancelar.type = "button";
 
-        botonEliminar.addEventListener("click", async () => {
-        const cancelado = await eliminarTurno(id);
+        botonCancelar.addEventListener("click", async () => {
+            const cancelado = await cancelarTurno(id);
 
-        if (cancelado) {
-        cardEstado.innerText = "cancelado";
-        cardEstado.className = "estado-turno estado-cancelado";
-        botonEliminar.remove();
-        }
-    });
-        contenedorEstado.appendChild(botonEliminar);
+            if (cancelado) {
+                cardEstado.innerText = "cancelado";
+                cardEstado.className = "estado-turno estado-cancelado";
+                botonCancelar.remove();
+            }
+        });
+        contenedorEstado.appendChild(botonCancelar);
     }
 
     detallesTurno.append(cardFecha, cardHora, cardEspecialidad, cardMedico, contenedorEstado);
@@ -110,6 +117,7 @@ function agregarTurnoPaciente(contenedor, turno) {
 
 async function cargarTurnos() {
     const contenedor = document.getElementById("turnosPaciente");
+
     if (!contenedor) return;
 
     try {
@@ -121,7 +129,11 @@ async function cargarTurnos() {
             return;
         }
         if (turnos.length === 0) {
-            contenedor.textContent = "Todavía no sacaste ningún turno.";
+            contenedor.innerHTML = `
+                <p class="sin-turnos">
+                    Todavía no sacaste ningún turno.
+                </p>
+            `;
             return;
         }
 
@@ -142,9 +154,9 @@ if (document.getElementById("pregunta")) {
     }
 }
 
-const editButton = document.getElementById("editHistoria");
-if (editButton) {
-    editButton.addEventListener("click", () => {
+const botonEditarHistoria = document.getElementById("editHistoria");
+if (botonEditarHistoria) {
+    botonEditarHistoria.addEventListener("click", () => {
         const modal = abrirModal(`
             <h2>Agregar a la historia clínica</h2>
             <form id="formHistoria">
@@ -184,7 +196,7 @@ if (editButton) {
                     mensaje.hidden = false;
                     return;
                 }
-                historiaActual = datos.historiaClinica;
+                historiaActual = datos.historia_clinica;
                 mostrarHistoria();
                 modal.close();
             } catch (error) {
@@ -196,7 +208,7 @@ if (editButton) {
     });
 }
 
-async function eliminarTurno(idTurno) {
+async function cancelarTurno(idTurno) {
     try {
         const respuesta = await fetch(`${API_URL}/pacientes/turnos/${idTurno}`, {
             method: "PATCH"

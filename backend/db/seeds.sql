@@ -1,17 +1,20 @@
 -- ESPECIALIDADES (ids 1 a 9)
-INSERT INTO especialidades (nombre, descripcion, monto_consulta, duracion, medicosDisponibles) VALUES
-('Clínica Médica', E'Atención integral del adulto y puerta de entrada al sistema de salud. Se realizan controles periódicos, prevención y detección temprana de enfermedades, y el seguimiento de patologías crónicas como hipertensión, diabetes, colesterol alto y enfermedades de la tiroides. El clínico evalúa síntomas generales, solicita estudios y deriva al especialista cuando es necesario.\nPrácticas y estudios: examen físico completo, control de presión arterial, análisis de sangre y orina, electrocardiograma de rutina, apto físico, certificados de salud, control de vacunación, chequeo preventivo anual.', 18000, 30, TRUE),
-('Pediatría', E'Cuidado de la salud de bebés, niños y adolescentes desde el nacimiento hasta los 18 años. Se acompaña el crecimiento y el desarrollo físico, emocional y cognitivo, se previenen enfermedades y se tratan cuadros agudos como fiebre, infecciones respiratorias, gastrointestinales y alergias. También se orienta a las familias sobre alimentación, sueño y hábitos saludables.\nPrácticas y estudios: control del niño sano, control de peso y talla, medición del perímetro cefálico, seguimiento del calendario de vacunación, evaluación del desarrollo madurativo, pesquisa auditiva y visual, apto físico escolar y deportivo, control del adolescente.', 20000, 30, TRUE),
-('Cardiología', E'Prevención, diagnóstico y tratamiento de las enfermedades del corazón y de los vasos sanguíneos. Se atienden pacientes con hipertensión arterial, arritmias, insuficiencia cardíaca, enfermedad coronaria, soplos y enfermedades de las válvulas, y se evalúa el riesgo cardiovascular antes de cirugías o actividad deportiva.\nPrácticas y estudios: electrocardiograma, ecocardiograma Doppler, ergometría (prueba de esfuerzo), Holter de 24 horas, monitoreo ambulatorio de presión arterial (MAPA), eco Doppler de vasos del cuello, resonancia magnética cardíaca, evaluación prequirúrgica, evaluación cardiológica deportiva.', 28000, 40, TRUE),
-('Dermatología', E'Diagnóstico y tratamiento de las enfermedades de la piel, el pelo y las uñas. Se atienden consultas por acné, dermatitis, psoriasis, rosácea, alergias cutáneas, hongos, verrugas, caída del cabello y alteraciones de las uñas. Además se realiza la prevención y detección temprana del cáncer de piel mediante el control de lunares.\nPrácticas y estudios: dermatoscopía, mapeo de lunares, biopsia de piel, crioterapia con nitrógeno líquido, electrocoagulación, extirpación de lesiones benignas, tricoscopía para el estudio del cabello, test de alergia de contacto (patch test), tratamientos de dermatología estética.', 25000, 20, TRUE),
-('Traumatología', E'Diagnóstico y tratamiento de lesiones y enfermedades del aparato locomotor: huesos, músculos, articulaciones, tendones y ligamentos. Se atienden fracturas, esguinces, luxaciones, lesiones deportivas, dolor de columna, artrosis, tendinitis y problemas de rodilla, cadera, hombro, mano y pie. Se indican tratamientos conservadores, rehabilitación o cirugía según el caso.\nPrácticas y estudios: radiografías, ecografía musculoesquelética, resonancia magnética, tomografía computada, densitometría ósea, infiltraciones articulares, colocación y retiro de yesos y férulas, artroscopía, planificación de kinesiología.', 26000, 30, TRUE),
-('Oftalmología', E'Prevención, diagnóstico y tratamiento de las enfermedades de los ojos y de los trastornos de la visión. Se corrigen defectos visuales como miopía, hipermetropía, astigmatismo y presbicia, y se controlan enfermedades como glaucoma, cataratas, conjuntivitis, ojo seco y problemas de retina asociados a la diabetes o la hipertensión.\nPrácticas y estudios: control de agudeza visual, receta de anteojos y lentes de contacto, medición de la presión ocular (tonometría), fondo de ojo, campo visual computarizado, tomografía de coherencia óptica (OCT), topografía corneal, test de visión de colores, control oftalmológico infantil.', 24000, 30, FALSE),
-('Ginecología', E'Cuidado integral de la salud sexual y reproductiva de la mujer en todas las etapas de la vida, desde la adolescencia hasta la menopausia. Se realizan controles preventivos, asesoramiento sobre métodos anticonceptivos, tratamiento de trastornos menstruales, infecciones, quistes y miomas, y acompañamiento en la menopausia.\nPrácticas y estudios: control ginecológico anual, Papanicolaou (PAP), colposcopía, ecografía ginecológica y transvaginal, examen mamario, solicitud de mamografía y ecografía mamaria, test de VPH, colocación y control de DIU, colocación de implantes anticonceptivos.', 24000, 30, TRUE),
-('Neurología', E'Diagnóstico y tratamiento de las enfermedades del sistema nervioso: cerebro, médula espinal y nervios. Se atienden dolores de cabeza y migrañas, mareos y vértigo, epilepsia, accidentes cerebrovasculares, enfermedad de Parkinson, esclerosis múltiple, neuropatías, trastornos del sueño y problemas de memoria como el deterioro cognitivo y la demencia.\nPrácticas y estudios: examen neurológico completo, resonancia magnética de cerebro y columna, tomografía computada, electroencefalograma (EEG), electromiograma (EMG), potenciales evocados, polisomnografía (estudio del sueño), Doppler de vasos del cuello, evaluación cognitiva.', 30000, 40, TRUE),
-('Nutrición', E'Evaluación del estado nutricional y elaboración de planes de alimentación personalizados según la edad, la actividad física y las necesidades de salud de cada paciente. Se acompaña el descenso o aumento de peso, el tratamiento del sobrepeso y la obesidad, y la alimentación en enfermedades como diabetes, colesterol alto, hipertensión, celiaquía, intolerancias alimentarias y trastornos digestivos. También se asesora en nutrición deportiva, vegetariana y vegana, y durante el embarazo.\nPrácticas y estudios: control de peso y talla, cálculo del índice de masa corporal, medición del perímetro de cintura, análisis de composición corporal (bioimpedancia), registro alimentario, plan alimentario personalizado, controles de seguimiento.', 17000, 30, TRUE);
+--hashear contraseñas
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+INSERT INTO especialidades (nombre, descripcion, monto_consulta, duracion, medicos_disponibles) VALUES
+('Clínica médica', E'Atención integral del adulto y puerta de entrada al sistema de salud. Se realizan controles periódicos, prevención y detección temprana de enfermedades, así como el seguimiento de patologías crónicas, como hipertensión, diabetes, colesterol alto y enfermedades de la tiroides. El médico clínico evalúa síntomas generales, solicita estudios y deriva al especialista cuando es necesario.\nPrácticas y estudios: Examen físico completo, Control de presión arterial, Análisis de sangre y orina, Electrocardiograma de rutina, Apto físico, Certificados de salud, Control de vacunación, Chequeo preventivo anual.', 18000, 30, TRUE),
+('Pediatría', E'Cuidado de la salud de bebés, niños y adolescentes desde el nacimiento hasta los 18 años. Se acompaña el crecimiento y el desarrollo físico, emocional y cognitivo, se previenen enfermedades y se tratan cuadros agudos, como fiebre, infecciones respiratorias y gastrointestinales, y alergias. También se orienta a las familias sobre alimentación, sueño y hábitos saludables.\nPrácticas y estudios: Control del niño sano, Control de peso y talla, Medición del perímetro cefálico, Seguimiento del calendario de vacunación, Evaluación del desarrollo madurativo, Pesquisa auditiva y visual, Apto físico escolar y deportivo, Control del adolescente.', 20000, 30, TRUE),
+('Cardiología', E'Prevención, diagnóstico y tratamiento de las enfermedades del corazón y de los vasos sanguíneos. Se atienden pacientes con hipertensión arterial, arritmias, insuficiencia cardíaca, enfermedad coronaria, soplos y enfermedades de las válvulas cardíacas. También se evalúa el riesgo cardiovascular antes de cirugías o actividades deportivas.\nPrácticas y estudios: Electrocardiograma, Ecocardiograma Doppler, Ergometría (prueba de esfuerzo), Monitoreo Holter de 24 horas, Monitoreo ambulatorio de presión arterial (MAPA), Ecografía Doppler de vasos del cuello, Resonancia magnética cardíaca, Evaluación prequirúrgica, Evaluación cardiológica deportiva.', 28000, 40, TRUE),
+('Dermatología', E'Diagnóstico y tratamiento de las enfermedades de la piel, el cabello y las uñas. Se atienden consultas por acné, dermatitis, psoriasis, rosácea, alergias cutáneas, hongos, verrugas, caída del cabello y alteraciones de las uñas. Además, se realiza la prevención y detección temprana del cáncer de piel mediante el control de lunares.\nPrácticas y estudios: Dermatoscopía, Mapeo de lunares, Biopsia de piel, Crioterapia con nitrógeno líquido, Electrocoagulación, Extirpación de lesiones benignas, Tricoscopía para el estudio del cabello, Prueba de alergia de contacto (patch test), Tratamientos de dermatología estética.', 25000, 20, TRUE),
+('Traumatología', E'Diagnóstico y tratamiento de lesiones y enfermedades del aparato locomotor: huesos, músculos, articulaciones, tendones y ligamentos. Se atienden fracturas, esguinces, luxaciones, lesiones deportivas, dolor de columna, artrosis, tendinitis y problemas de rodilla, cadera, hombro, mano y pie. Se indican tratamientos conservadores, rehabilitación o cirugía, según el caso.\nPrácticas y estudios: Radiografías, Ecografía musculoesquelética, Resonancia magnética, Tomografía computada, Densitometría ósea, Infiltraciones articulares, Colocación y retiro de yesos y férulas, Artroscopía, Planificación de tratamientos de kinesiología.', 26000, 30, TRUE),
+('Oftalmología', E'Prevención, diagnóstico y tratamiento de las enfermedades de los ojos y de los trastornos de la visión. Se corrigen defectos visuales, como miopía, hipermetropía, astigmatismo y presbicia, y se controlan enfermedades como glaucoma, cataratas, conjuntivitis, ojo seco y problemas de retina asociados a la diabetes o la hipertensión.\nPrácticas y estudios: Control de agudeza visual, Receta de anteojos y lentes de contacto, Medición de la presión ocular (tonometría), Fondo de ojo, Campo visual computarizado, Tomografía de coherencia óptica (OCT), Topografía corneal, Prueba de visión de colores, Control oftalmológico infantil.', 24000, 30, FALSE),
+('Ginecología', E'Cuidado integral de la salud sexual y reproductiva de la mujer en todas las etapas de la vida, desde la adolescencia hasta la menopausia. Se realizan controles preventivos, asesoramiento sobre métodos anticonceptivos, tratamiento de trastornos menstruales, infecciones, quistes y miomas, y acompañamiento durante la menopausia.\nPrácticas y estudios: Control ginecológico anual, Prueba de Papanicolaou (PAP), Colposcopía, Ecografía ginecológica y transvaginal, Examen mamario, Solicitud de mamografía y ecografía mamaria, Prueba de VPH, Colocación y control de DIU, Colocación de implantes anticonceptivos.', 24000, 30, TRUE),
+('Neurología', E'Diagnóstico y tratamiento de las enfermedades del sistema nervioso: cerebro, médula espinal y nervios. Se atienden dolores de cabeza y migrañas, mareos y vértigo, epilepsia, accidentes cerebrovasculares, enfermedad de Parkinson, esclerosis múltiple, neuropatías, trastornos del sueño y problemas de memoria, como el deterioro cognitivo y la demencia.\nPrácticas y estudios: Examen neurológico completo, Resonancia magnética de cerebro y columna, Tomografía computada, Electroencefalograma (EEG), Electromiograma (EMG), Potenciales evocados, Polisomnografía (estudio del sueño), Ecografía Doppler de vasos del cuello, Evaluación cognitiva.', 30000, 40, TRUE),
+('Nutrición', E'Evaluación del estado nutricional y elaboración de planes de alimentación personalizados según la edad, la actividad física y las necesidades de salud de cada paciente. Se acompaña el descenso o aumento de peso, el tratamiento del sobrepeso y la obesidad, y la alimentación en enfermedades como diabetes, colesterol alto, hipertensión, celiaquía, intolerancias alimentarias y trastornos digestivos. También se brinda asesoramiento sobre nutrición deportiva,a y vegana, así como sobre alimentación durante el embarazo.\nPrácticas y estudios: Control de peso y talla, Cálculo del índice de masa corporal, Medición del perímetro de cintura, Análisis de composición corporal (bioimpedancia), Registro alimentario, Plan alimentario personalizado, Controles de seguimiento.', 17000, 30, TRUE);
 
 -- MÉDICOS (ids 1 a 15; Oftalmología queda sin médicos a propósito)
-INSERT INTO medicos (especialidad, nombre, apellido, fechaDeNacimiento, mail) VALUES
+INSERT INTO medicos (especialidad, nombre, apellido, fecha_nacimiento, mail) VALUES
 (1, 'Laura', 'Fernández', '1978-03-14', 'laura.fernandez@turnosmedicos.com'),
 (1, 'Martín', 'Gómez', '1985-07-22', 'martin.gomez@turnosmedicos.com'),
 (2, 'Sofía', 'Ramírez', '1982-11-05', 'sofia.ramirez@turnosmedicos.com'),
@@ -29,7 +32,7 @@ INSERT INTO medicos (especialidad, nombre, apellido, fechaDeNacimiento, mail) VA
 (1, 'Pablo', 'Romero', '1984-05-17', 'pablo.romero@turnosmedicos.com');
 
 -- PACIENTES (ids 1 a 16, datos inventados)
-INSERT INTO pacientes (dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica) VALUES
+INSERT INTO pacientes (dni, contra, nombre, apellido, fecha_nacimiento, historia_clinica) VALUES
 (30111222, 'martina123', 'Martina', 'López', '1992-02-11', 'Sin antecedentes relevantes.'),
 (28456789, 'federico123', 'Federico', 'Suárez', '1987-06-25', 'Control anual al día.'),
 (40222333, 'camila123', 'Camila', 'Rodríguez', '2000-10-02', NULL),
@@ -47,8 +50,13 @@ INSERT INTO pacientes (dni, contra, nombre, apellido, fechaDeNacimiento, histori
 (39111444, 'joaquin123', 'Joaquín', 'Sánchez', '1998-02-27', 'Migrañas frecuentes.'),
 (50222111, 'emma123', 'Emma', 'Paz', '2018-04-05', 'Control de crecimiento.');
 
+INSERT INTO pacientes (dni, contra, nombre, apellido,fecha_nacimiento, historia_clinica, rol)
+VALUES (99999999, 'admin1', 'Administrador', 'Sistema','1990-01-01', NULL, 'admin');
+
+UPDATE pacientes SET contra = crypt(contra, gen_salt('bf', 10)) WHERE contra NOT LIKE '$2%';
+
 -- TURNOS (fechas futuras, sin repetir médico + fecha + hora)
-INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUES
+INSERT INTO turnos (hora, fecha, estado, paciente_asociado, medico_asociado) VALUES
 ('09:00', '2026-11-23', 'reservado', 1, 1),
 ('09:30', '2026-11-23', 'reservado', 2, 1),
 ('10:00', '2026-11-23', 'reservado', 3, 2),
@@ -60,15 +68,15 @@ INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUE
 ('10:00', '2026-11-18', 'atendido', 2, 2),
 ('16:00', '2026-11-26', 'reservado', 1, 9),
 ('16:30', '2026-11-26', 'reservado', 7, 9),
-('10:00', '2026-12-02', 'libre', NULL, 2),
-('10:30', '2026-12-02', 'libre', NULL, 2),
-('11:00', '2026-12-02', 'libre', NULL, 2),
-('08:00', '2026-12-03', 'libre', NULL, 3),
-('08:30', '2026-12-03', 'libre', NULL, 3),
-('09:00', '2026-12-03', 'libre', NULL, 3),
-('14:00', '2026-12-04', 'libre', NULL, 4),
-('14:30', '2026-12-04', 'libre', NULL, 4),
-('15:00', '2026-12-04', 'libre', NULL, 4),
+('10:00', '2026-12-26', 'libre', NULL, 2),
+('10:30', '2026-12-26', 'libre', NULL, 2),
+('11:00', '2026-12-27', 'libre', NULL, 2),
+('08:00', '2026-12-27', 'libre', NULL, 3),
+('08:30', '2026-12-27', 'libre', NULL, 3),
+('09:00', '2026-12-28', 'libre', NULL, 3),
+('14:00', '2026-12-28', 'libre', NULL, 4),
+('14:30', '2026-12-28', 'libre', NULL, 4),
+('15:00', '2026-12-28', 'libre', NULL, 4),
 -- reservados / atendidos / cancelados de los pacientes nuevos
 ('11:00', '2026-11-27', 'reservado', 10, 11),
 ('09:00', '2026-11-27', 'reservado', 15, 13),
@@ -79,51 +87,46 @@ INSERT INTO turnos (hora, fecha, estado, pacienteAsociado, medicoAsociado) VALUE
 ('16:00', '2026-11-19', 'atendido', 9, 15),
 ('12:00', '2026-11-27', 'cancelado', 14, 12),
 -- turnos libres: todos los médicos tienen al menos uno (respetando la duración de cada especialidad)
-('09:00', '2026-12-01', 'libre', NULL, 1),
-('09:30', '2026-12-01', 'libre', NULL, 1),
-('10:00', '2026-12-01', 'libre', NULL, 1),
-('09:00', '2026-12-07', 'libre', NULL, 1),
-('09:30', '2026-12-07', 'libre', NULL, 1),
-('10:00', '2026-12-09', 'libre', NULL, 2),
-('10:30', '2026-12-09', 'libre', NULL, 2),
-('08:00', '2026-12-10', 'libre', NULL, 3),
-('08:30', '2026-12-10', 'libre', NULL, 3),
-('14:00', '2026-12-11', 'libre', NULL, 4),
-('14:30', '2026-12-11', 'libre', NULL, 4),
-('08:30', '2026-12-01', 'libre', NULL, 5),
-('09:10', '2026-12-01', 'libre', NULL, 5),
-('09:50', '2026-12-01', 'libre', NULL, 5),
-('08:30', '2026-12-09', 'libre', NULL, 5),
-('09:10', '2026-12-09', 'libre', NULL, 5),
-('14:00', '2026-12-02', 'libre', NULL, 6),
-('14:40', '2026-12-02', 'libre', NULL, 6),
-('15:20', '2026-12-02', 'libre', NULL, 6),
-('14:00', '2026-12-10', 'libre', NULL, 6),
-('15:00', '2026-12-03', 'libre', NULL, 7),
-('15:20', '2026-12-03', 'libre', NULL, 7),
-('15:40', '2026-12-03', 'libre', NULL, 7),
-('16:00', '2026-12-03', 'libre', NULL, 7),
-('15:00', '2026-12-02', 'libre', NULL, 8),
-('15:30', '2026-12-02', 'libre', NULL, 8),
-('16:00', '2026-12-02', 'libre', NULL, 8),
-('15:00', '2026-12-11', 'libre', NULL, 8),
-('16:00', '2026-12-04', 'libre', NULL, 9),
-('16:30', '2026-12-04', 'libre', NULL, 9),
-('17:00', '2026-12-04', 'libre', NULL, 9),
-('10:00', '2026-12-07', 'libre', NULL, 10),
-('10:20', '2026-12-07', 'libre', NULL, 10),
-('10:40', '2026-12-07', 'libre', NULL, 10),
-('11:00', '2026-12-01', 'libre', NULL, 11),
-('11:30', '2026-12-01', 'libre', NULL, 11),
-('12:00', '2026-12-01', 'libre', NULL, 11),
-('09:00', '2026-12-03', 'libre', NULL, 12),
-('09:30', '2026-12-03', 'libre', NULL, 12),
-('08:00', '2026-12-04', 'libre', NULL, 13),
-('08:40', '2026-12-04', 'libre', NULL, 13),
-('09:20', '2026-12-04', 'libre', NULL, 13),
-('13:00', '2026-12-09', 'libre', NULL, 14),
-('13:30', '2026-12-09', 'libre', NULL, 14),
-('14:00', '2026-12-09', 'libre', NULL, 14),
+('09:00', '2026-12-25', 'libre', NULL, 1),
+('09:30', '2026-12-25', 'libre', NULL, 1),
+('10:00', '2026-12-25', 'libre', NULL, 1),
+('10:00', '2026-12-25', 'libre', NULL, 2),
+('10:30', '2026-12-25', 'libre', NULL, 2),
+('08:00', '2026-12-26', 'libre', NULL, 3),
+('08:30', '2026-12-26', 'libre', NULL, 3),
+('14:00', '2026-12-26', 'libre', NULL, 4),
+('14:30', '2026-12-26', 'libre', NULL, 4),
+('08:30', '2026-12-26', 'libre', NULL, 5),
+('09:10', '2026-12-26', 'libre', NULL, 5),
+('09:50', '2026-12-26', 'libre', NULL, 5),
+('09:10', '2026-12-27', 'libre', NULL, 5),
+('14:00', '2026-12-27', 'libre', NULL, 6),
+('14:40', '2026-12-27', 'libre', NULL, 6),
+('15:20', '2026-12-27', 'libre', NULL, 6),
+('15:00', '2026-12-27', 'libre', NULL, 7),
+('15:20', '2026-12-27', 'libre', NULL, 7),
+('15:40', '2026-12-28', 'libre', NULL, 7),
+('16:00', '2026-12-28', 'libre', NULL, 7),
+('15:00', '2026-12-28', 'libre', NULL, 8),
+('15:30', '2026-12-28', 'libre', NULL, 8),
+('16:00', '2026-12-28', 'libre', NULL, 8),
+('16:00', '2026-12-28', 'libre', NULL, 9),
+('16:30', '2026-12-28', 'libre', NULL, 9),
+('17:00', '2026-12-28', 'libre', NULL, 9),
+('10:00', '2026-12-28', 'libre', NULL, 10),
+('10:20', '2026-12-29', 'libre', NULL, 10),
+('10:40', '2026-12-29', 'libre', NULL, 10),
+('11:00', '2026-12-30', 'libre', NULL, 11),
+('11:30', '2026-12-30', 'libre', NULL, 11),
+('12:00', '2026-12-30', 'libre', NULL, 11),
+('09:00', '2026-12-30', 'libre', NULL, 12),
+('09:30', '2026-12-30', 'libre', NULL, 12),
+('08:00', '2026-12-30', 'libre', NULL, 13),
+('08:40', '2026-12-30', 'libre', NULL, 13),
+('09:20', '2026-12-30', 'libre', NULL, 13),
+('13:00', '2026-12-30', 'libre', NULL, 14),
+('13:30', '2026-12-30', 'libre', NULL, 14),
+('14:00', '2026-12-30', 'libre', NULL, 14),
 ('17:00', '2026-11-30', 'libre', NULL, 15),
 ('17:30', '2026-11-30', 'libre', NULL, 15),
 ('17:00', '2026-12-10', 'libre', NULL, 15);

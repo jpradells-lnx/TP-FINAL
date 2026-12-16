@@ -1,4 +1,4 @@
-function usuarioLoggeado() {
+function usuarioLogueado() {
     return JSON.parse(localStorage.getItem("paciente"));
 }
 
@@ -41,7 +41,14 @@ function abrirModalLogin(alIniciar = () => { window.location.href = "personal.ht
             }
             localStorage.setItem("paciente", JSON.stringify(datos));
             modal.close();
-            alIniciar(datos);
+
+
+
+            if (datos.rol === "admin") {
+                window.location.href = "admin.html";
+            } else {
+                alIniciar(datos);
+            }
         } catch (error) {
             mensaje.textContent = "No se pudo conectar con el servidor";
             mensaje.hidden = false;
@@ -53,18 +60,47 @@ function abrirModalLogin(alIniciar = () => { window.location.href = "personal.ht
 }
 
 const linkYo = document.getElementById("linkYo");
+
 if (linkYo) {
     linkYo.addEventListener("click", (e) => {
-        if (usuarioLoggeado()) return;
+        const usuario = usuarioLogueado();
+
+        if (usuario?.rol === "admin") {
+            e.preventDefault();
+            window.location.href = "admin.html";
+            return;
+        }
+
+        if (usuario) return;
+
         e.preventDefault();
         abrirModalLogin();
     });
 }
 
 const botonCerrar = document.getElementById("cerrarSesion");
-if(botonCerrar){
-    botonCerrar.addEventListener("click", async () => {
-    localStorage.removeItem("paciente");
-    window.location.href = "index.html";
+
+if (botonCerrar) {
+    botonCerrar.addEventListener("click", () => {
+        localStorage.removeItem("paciente");
+        window.location.href = "index.html";
     });
+}
+
+// páginas que solo puede ver el admin
+const PAGINAS_ADMIN = ["/admin.html", "/gestion_usuarios.html", "/gestion_turnos.html"];
+
+const usuarioActual = usuarioLogueado();
+const enPaginaAdmin = PAGINAS_ADMIN.some((p) =>
+    window.location.pathname.endsWith(p)
+);
+
+// admin: si está fuera de sus páginas, lo mando al panel
+if (usuarioActual?.rol === "admin" && !enPaginaAdmin) {
+    window.location.replace("admin.html");
+}
+
+// no admin (o sin sesión): no puede entrar a páginas de admin
+if (usuarioActual?.rol !== "admin" && enPaginaAdmin) {
+    window.location.replace("index.html");
 }

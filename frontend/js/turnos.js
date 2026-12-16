@@ -107,14 +107,34 @@ formTurno.addEventListener("submit", (event) => {
 });
 
 async function iniciar() {
-    const paciente = usuarioLoggeado();
+    const paciente = usuarioLogueado();
 
     if (!paciente) {
         botonPedir.disabled = true;
+
         mostrarMensajeSacarTurno(
-            "Debés iniciar sesión para sacar un turno.",
+            "Debés iniciar sesión para sacar un turno. ",
             "error"
         );
+
+        const mensaje = document.getElementById("mensajeTurno");
+
+        const linkLogin = document.createElement("a");
+        linkLogin.href = "#";
+        linkLogin.innerText = "Iniciar sesión";
+        linkLogin.className = "link-registro";
+
+        linkLogin.addEventListener("click", (event) => {
+            event.preventDefault();
+            document.getElementById("linkYo").click();
+        });
+        const linkRegistro = document.createElement("a");
+        linkRegistro.href = "registro.html";
+        linkRegistro.innerText = "¿No tenés cuenta? Registrate acá.";
+        linkRegistro.className = "link-registro";
+
+        mensaje.append(linkLogin, linkRegistro);
+
         return;
     }
 
@@ -211,9 +231,6 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
     botonPedir.disabled = true;
     ocultarMensajeSacarTurno();
 
-    const btnRegistro = document.getElementById("btnRegistro");
-    btnRegistro.hidden = true;
-
     try {
         const respuesta = await fetch(`${API_URL}/reservas`, {
             method: "POST",
@@ -229,10 +246,6 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
 
         if (!respuesta.ok) {
             mostrarMensajeSacarTurno(datos.error ?? "No se pudo sacar el turno.", "error");
-             if (respuesta.status === 404 &&
-                datos.error === "No hay ningún paciente registrado con ese DNI") {
-                btnRegistro.hidden = false;
-            }
             return;
         }
 
@@ -242,10 +255,15 @@ async function sacarTurnoNuevo(dni, idEspecialidad, idMedico, idTurno) {
             "exito"
         );
 
+        setTimeout(() => {
+            ocultarMensajeSacarTurno();
+            botonPedir.disabled = false;
+            botonPedir.hidden = false;
+        }, 5000);
         // Refresca la lista para que el turno reservado deje de aparecer
         if (selectMedico.value) {
-        await cargarTurnoMedico(selectMedico.value);
-}
+            await cargarTurnoMedico(selectMedico.value);
+        }
     } catch (err) {
         mostrarMensajeSacarTurno("No se pudo conectar con el servidor.", "error");
         console.error(err);

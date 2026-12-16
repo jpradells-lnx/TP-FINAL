@@ -1,34 +1,27 @@
 import { Router } from "express";
-import { parseDni, parseId } from "../utils/validaciones.js";
-import { getPacientePorDni, getPacientePorId, getTurnosDePaciente, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, eliminarTurno } from "../db/queries.js";
+import { parseDni, parseId, validarContra, validarDatosPersonales, validarHistoriaClinica } from "../utils/validaciones.js";
+import { getPacientePorDni, getPacientePorId, getPacienteLogin, crearPaciente, actualizarHistoriaClinica, getPacientes, borrarPaciente, actualizarPaciente } from "../db/queries/pacientes_query.js";
+import { getTurnosDePaciente, cancelarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
-const REGEX_NOMBRE = /^[\p{L}][\p{L} '-]{0,49}$/u;
-const MAX_HISTORIA_CLINICA = 1000;
-const EDAD_MINIMA = 3;
-const MIN_CONTRA = 4;
-const MAX_CONTRA = 12;
-// Al menos una mayúscula, una minúscula, un número y un carácter especial (cualquier cosa que no sea letra ni número)
-const REGEX_CONTRA = /^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\d]).+$/u;
-
 router.get("/:id", async (req, res) => {
-   const id = parseId(req.params.id);
-   if (id === null) return res.status(400).json({error: "Id invalido"});
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({error: "ID inválido"});
 
-   try {
+    try {
         const paciente = await getPacientePorId(id);
         if (!paciente) return res.status(404).json({error: "Paciente no encontrado"});
         return res.json(paciente);
-   } catch (error) {
+    } catch (error) {
         console.error(error);
         return res.status(500).json({error: "No se pudo obtener el paciente"});
-   }
+    }
 });
 
 router.get("/:id/turnos", async (req, res) => {
     const id = parseId(req.params.id);
-    if (id === null) return res.status(400).json({ error: "Id invalido" });
+    if (id === null) return res.status(400).json({ error: "ID inválido" });
 
     try {
         const paciente = await getPacientePorId(id);
@@ -42,18 +35,15 @@ router.get("/:id/turnos", async (req, res) => {
 
 router.patch("/:id/historia", async (req, res) => {
     const id = parseId(req.params.id);
-    if (id === null) return res.status(400).json({ error: "Id invalido" });
+    if (id === null) return res.status(400).json({ error: "ID inválido" });
 
     const { historiaClinica } = req.body ?? {};
     if (typeof historiaClinica !== "string") {
         return res.status(400).json({ error: "Historia clínica inválida" });
     }
     const historiaLimpia = historiaClinica.trim() || null;
-    if (historiaLimpia && historiaLimpia.length > MAX_HISTORIA_CLINICA) {
-        return res.status(400).json({
-            error: `La historia clínica no puede superar los ${MAX_HISTORIA_CLINICA} caracteres`
-        });
-    }
+    const errorHistoria = validarHistoriaClinica(historiaLimpia);
+    if (errorHistoria) return res.status(400).json({ error: errorHistoria });
 
     try {
         const paciente = await actualizarHistoriaClinica(id, historiaLimpia);
@@ -93,53 +83,20 @@ router.post("/", async (req, res) => {
         return res.status(400).json({ error: "DNI inválido" });
     }
 
-    if (typeof contra !== "string" || contra.length < MIN_CONTRA || contra.length > MAX_CONTRA) {
-        return res.status(400).json({
-            error: `La contraseña debe tener entre ${MIN_CONTRA} y ${MAX_CONTRA} caracteres`
-        });
-    }
-    if (!REGEX_CONTRA.test(contra)) {
-        return res.status(400).json({
-            error: "La contraseña debe tener al menos una mayúscula, una minúscula, un número y un carácter especial"
-        });
-    }
+    const errorContra = validarContra(contra);
+    if (errorContra) return res.status(400).json({ error: errorContra });
 
     const nombreLimpio = typeof nombre === "string" ? nombre.trim() : "";
-    if (!REGEX_NOMBRE.test(nombreLimpio)) {
-        return res.status(400).json({ error: "Nombre inválido" });
-    }
-
     const apellidoLimpio = typeof apellido === "string" ? apellido.trim() : "";
-    if (!REGEX_NOMBRE.test(apellidoLimpio)) {
-        return res.status(400).json({ error: "Apellido inválido" });
-    }
-
-    if (typeof fechaDeNacimiento !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fechaDeNacimiento)) {
-        return res.status(400).json({ error: "Fecha de nacimiento inválida" });
-    }
-    const [anio, mes, dia] = fechaDeNacimiento.split("-").map(Number);
-    const fecha = new Date(anio, mes - 1, dia);
-    if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia) {
-        return res.status(400).json({ error: "Fecha de nacimiento inválida" });
-    }
-    if (fecha > new Date()) {
-        return res.status(400).json({ error: "La fecha de nacimiento no puede ser futura" });
-    }
-    const fechaEdadMinima = new Date();
-    fechaEdadMinima.setFullYear(fechaEdadMinima.getFullYear() - EDAD_MINIMA);
-    if (fecha > fechaEdadMinima) {
-        return res.status(400).json({ error: `El paciente debe tener al menos ${EDAD_MINIMA} años` });
-    }
+    const errorDatos = validarDatosPersonales(nombreLimpio, apellidoLimpio, fechaDeNacimiento);
+    if (errorDatos) return res.status(400).json({ error: errorDatos });
 
     if (historiaClinica != null && typeof historiaClinica !== "string") {
         return res.status(400).json({ error: "Historia clínica inválida" });
     }
     const historiaLimpia = historiaClinica?.trim() || null;
-    if (historiaLimpia && historiaLimpia.length > MAX_HISTORIA_CLINICA) {
-        return res.status(400).json({
-            error: `La historia clínica no puede superar los ${MAX_HISTORIA_CLINICA} caracteres`
-        });
-    }
+    const errorHistoria = validarHistoriaClinica(historiaLimpia);
+    if (errorHistoria) return res.status(400).json({ error: errorHistoria });
 
     try {
         const paciente = await getPacientePorDni(dniPaciente);
@@ -167,22 +124,73 @@ router.post("/", async (req, res) => {
     }
 });
 
-router.patch("/turnos/:id", async (req,res)=>{
+router.patch("/turnos/:id", async (req, res) => {
     const idTurno = parseId(req.params.id);
 
     if (idTurno === null) {
         return res.status(400).json({ error: "ID inválido" });
     }
-    
-    const turnoEliminado = await eliminarTurno({idTurno});
-    if (!turnoEliminado) {
-        const error = "Error eliminando el turno";
+
+    const turnoCancelado = await cancelarTurno({ idTurno });
+    if (!turnoCancelado) {
+        const error = "No se pudo cancelar el turno";
         return res.status(409).json({ error });
     }
-
     return res.status(200).json({
         mensaje: "Turno cancelado correctamente"
     });
-})
+});
+
+// endpoint para listar todos los pacientes (excepto el admin)
+router.get("/", async (req, res) => {
+    try {
+        const pacientes = await getPacientes();
+        return res.status(200).json(pacientes);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "No se pudo obtener la lista de usuarios" });
+    }
+});
+
+// endpoint para eliminar un usuario de la lista en "Gestión de usuarios"
+router.delete("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID inválido" });
+
+    try {
+        const paciente = await borrarPaciente({ idPaciente: id });
+        if (!paciente) return res.status(404).json({ error: "Paciente no encontrado" });
+        return res.sendStatus(204);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "No se pudo eliminar el paciente" });
+    }
+});
+
+// endpoint para editar un usuario de la lista en "Gestión de usuarios"
+router.patch("/:id", async (req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null) return res.status(400).json({ error: "ID inválido" });
+
+    const { nombre, apellido, fechaDeNacimiento } = req.body ?? {};
+    const nombreLimpio = typeof nombre === "string" ? nombre.trim() : "";
+    const apellidoLimpio = typeof apellido === "string" ? apellido.trim() : "";
+    const errorDatos = validarDatosPersonales(nombreLimpio, apellidoLimpio, fechaDeNacimiento);
+    if (errorDatos) return res.status(400).json({ error: errorDatos });
+
+    try {
+        const paciente = await actualizarPaciente({
+            idPaciente: id,
+            nombre: nombreLimpio,
+            apellido: apellidoLimpio,
+            fechaDeNacimiento
+        });
+        if (!paciente) return res.status(404).json({ error: "Paciente no encontrado" });
+        return res.status(200).json({ mensaje: "Paciente editado correctamente" });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "No se pudo editar el paciente" });
+    }
+});
 
 export default router;
