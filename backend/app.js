@@ -28,3 +28,6 @@ app.use((err, req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor escuchando en http://localhost:${PORT}`);
 });
+
+// para la pagina del back
+app.get("/", (req, res) => res.json({ mensaje: "API de Turnos Médicos funcionando" }));
