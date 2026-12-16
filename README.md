@@ -4,7 +4,13 @@ Trabajo práctico final de la materia Introducción al Desarrollo de Software (c
 
 Sistema para sacar turnos médicos: los pacientes se registran, inician sesión, eligen especialidad y reservan o cancelan turnos.
 
-El sistema también admite administradores, que pueden modificar las especialidades y los médicos.
+El sistema también admite administradores, que pueden gestionar las especialidades, los médicos, los turnos y los usuarios.
+
+## Deploy
+
+La aplicación está desplegada en Render y se puede usar desde este link: [https://tp-final-front.onrender.com/index.html](https://tp-final-front.onrender.com/index.html)
+
+El backend también está en Render, en [https://tp-final-f622.onrender.com/api](https://tp-final-f622.onrender.com/api). Si estuvo un rato sin usarse, el primer pedido puede tardar.
 
 ## Requisitos
 
@@ -29,7 +35,7 @@ Después, levantá la base, el backend y el frontend juntos:
 docker compose up --build
 ```
 
-- Front: [http://localhost:8080](http://localhost:8080) (el inicio es `index.html`; también están `registro.html`, `turnos.html`, `especialidades.html` y `personal.html`)
+- Front: [http://localhost:8080](http://localhost:8080) (el inicio es `index.html`; también están `registro.html`, `turnos.html`, `especialidades.html` y `personal.html`, y para el administrador `admin.html`, `gestion_usuarios.html` y `gestion_turnos.html`)
 - Back: [http://localhost:3000/api](http://localhost:3000/api)
 
 Si la base ya existía y cambiaste los `.sql` (`backend/db/schemas.sql` o `backend/db/seeds.sql`), no se vuelven a cargar. Lo mismo pasa si cambiás el usuario o la contraseña en el `.env`. Para empezar de cero:
@@ -90,7 +96,7 @@ docker compose up frontend
 
 Queda en [http://localhost:8080](http://localhost:8080). También podés abrir la carpeta `frontend` con Live Server.
 
-El front le pega al back en `http://localhost:3000/api` (configurado en `frontend/js/config.js`), así que el backend tiene que estar levantado.
+Cuando se abre en `localhost` o `127.0.0.1`, el front le pega al back en `http://localhost:3000/api`, así que el backend tiene que estar levantado. Desde cualquier otra dirección usa el backend desplegado en Render. Las dos URLs están en `frontend/js/config.js`.
 
 ## Datos iniciales
 
@@ -98,8 +104,9 @@ La primera vez que se crea la base se cargan `backend/db/schemas.sql` (las tabla
 
 - **9 especialidades**, con descripción, precio de la consulta y duración del turno. Oftalmología queda sin médicos a propósito.
 - **15 médicos**, repartidos entre las otras especialidades.
+- **1 administrador**, definido en `backend/db/seeds.sql`.
 - **16 pacientes** con datos inventados. La contraseña de cada uno es su nombre en minúscula, sin tildes, seguido de `123`; por ejemplo, DNI `30111222` y contraseña `martina123`.
-- **76 turnos** entre el 18/11/2026 y el 11/12/2026: 57 libres, 14 reservados, 3 atendidos y 2 cancelados.
+- **71 turnos** entre el 18/11/2026 y el 30/12/2026: 52 libres, 14 reservados, 3 atendidos y 2 cancelados.
 
 ## Endpoints
 
@@ -113,7 +120,10 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
 | --- | --- | --- |
 | POST | `/api/pacientes` | Registra un paciente (`dni`, `contra`, `nombre`, `apellido`, `fechaDeNacimiento`, `historiaClinica`) |
 | POST | `/api/pacientes/login` | Inicia sesión (`dni`, `contra`) |
+| GET | `/api/pacientes` | Lista los pacientes (sin el administrador) |
 | GET | `/api/pacientes/:id` | Devuelve los datos de un paciente |
+| PATCH | `/api/pacientes/:id` | Edita un paciente (`nombre`, `apellido`, `fechaDeNacimiento`) |
+| DELETE | `/api/pacientes/:id` | Elimina un paciente y libera sus turnos reservados |
 | PATCH | `/api/pacientes/:id/historia` | Modifica la historia clínica (`historiaClinica`) |
 | GET | `/api/pacientes/:id/turnos` | Lista los turnos de un paciente |
 | PATCH | `/api/pacientes/turnos/:id` | Cancela un turno reservado |
@@ -133,7 +143,7 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
 
 ### Especialidades
 
-`backend/routes/esp_endpoints.js`
+`backend/routes/especialidades_endpoints.js`
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
@@ -141,7 +151,7 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
 | GET | `/api/especialidades/:id` | Devuelve una especialidad |
 | POST | `/api/especialidades` | Crea una especialidad (`nombre`, `descripcion`, `monto`, `duracion`) |
 | PATCH | `/api/especialidades/:id` | Modifica una especialidad (mismos campos) |
-| DELETE | `/api/especialidades/:id` | Borra una especialidad |
+| DELETE | `/api/especialidades/:id` | Borra una especialidad, con sus médicos y turnos |
 
 ### Reservas
 
@@ -150,6 +160,12 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
 | POST | `/api/reservas` | Reserva un turno (`dni`, `especialidad`, `medico` opcional, `turno` opcional) |
+| GET | `/api/reservas/admin` | Lista todos los turnos, con médico y paciente |
+| POST | `/api/reservas/admin` | Crea un turno libre (`idMedico`, `fecha`, `hora`) |
+| PATCH | `/api/reservas/admin/:id` | Cambia la fecha y hora de un turno no reservado (`fecha`, `hora`) |
+| DELETE | `/api/reservas/admin/:id` | Borra un turno no reservado |
+
+Las fechas van como `AAAA-MM-DD` y las horas como `HH:MM`, entre las 08:00 y las 18:00.
 
 ## Estructura
 
@@ -161,7 +177,7 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
 │   ├── Dockerfile
 │   ├── app.js             # servidor Express: monta las rutas bajo /api
 │   ├── routes/            # un archivo de endpoints por recurso
-│   │   ├── esp_endpoints.js
+│   │   ├── especialidades_endpoints.js
 │   │   ├── medicos_endpoints.js
 │   │   ├── pacientes_endpoints.js
 │   │   └── reservas_endpoints.js
@@ -182,8 +198,11 @@ Todos empiezan con `/api` y devuelven JSON. Están agrupados según el archivo d
     ├── turnos.html        # sacar turno
     ├── especialidades.html # ver, agregar y editar especialidades
     ├── personal.html      # perfil del paciente y sus turnos
+    ├── admin.html         # panel del administrador: especialidades y médicos
+    ├── gestion_usuarios.html # alta, edición y baja de pacientes
+    ├── gestion_turnos.html # alta, edición y baja de turnos
     ├── styles.css
-    └── js/                # un script por página, más config.js (URL del API), sesion.js (login) y modal.js
+    └── js/                # scripts de las páginas, más config.js (URL del API), sesion.js (login) y modal.js
 ```
 Capturas de Pantalla de su funcionamiento:
 ![alt text](img/image.png)

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { parseId, parseDni, validarFechaHoraTurno } from "../utils/validaciones.js";
 import { getPacientePorDni } from "../db/queries/pacientes_query.js";
 import { existeMedico } from "../db/queries/medicos_query.js";
-import { reservarTurno, getTurnosAdmin, agregarTurno, getTurno, editarTurno, borrarTurno } from "../db/queries/turnos_query.js";
+import { reservarTurno, getTurnosAdmin, crearTurno, getTurno, actualizarTurno, borrarTurno } from "../db/queries/turnos_query.js";
 
 const router = Router();
 
@@ -43,13 +43,13 @@ router.post("/", async (req, res) => {
     res.status(201).json({ ...reservado, paciente });
 });
 
-router.get('/admin', async (req, res) => {
-  try {
-    res.json(await getTurnosAdmin());
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Error al obtener los turnos' });
-  }
+router.get("/admin", async (req, res) => {
+    try {
+        res.json(await getTurnosAdmin());
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Error al obtener los turnos" });
+    }
 });
 
 // Body: { idMedico, fecha: "YYYY-MM-DD", hora: "HH:MM" }
@@ -66,7 +66,7 @@ router.post('/admin', async (req, res) => {
     try {
         if (!(await existeMedico(medico))) return res.status(404).json({ error: "Médico no encontrado" });
 
-        const turno = await agregarTurno({ idMedico: medico, fecha, hora });
+        const turno = await crearTurno({ idMedico: medico, fecha, hora });
         if (!turno) return res.status(409).json({ error: "El médico ya tiene un turno en esa fecha y hora" });
 
         res.status(201).json(turno);
@@ -93,7 +93,7 @@ router.patch("/admin/:id", async (req, res) => {
             return res.status(409).json({ error: "No se puede editar un turno ya reservado" });
         }
 
-        const turno = await editarTurno({ idTurno: id, fecha, hora });
+        const turno = await actualizarTurno({ idTurno: id, fecha, hora });
         if (!turno) return res.status(409).json({ error: "El médico ya tiene un turno en esa fecha y hora" });
 
         res.json(turno);

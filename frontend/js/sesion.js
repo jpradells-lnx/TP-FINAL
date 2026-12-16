@@ -1,4 +1,4 @@
-function usuarioLoggeado() {
+function usuarioLogueado() {
     return JSON.parse(localStorage.getItem("paciente"));
 }
 
@@ -39,10 +39,9 @@ function abrirModalLogin(alIniciar = () => { window.location.href = "personal.ht
                 mensaje.hidden = false;
                 return;
             }
-           localStorage.setItem("paciente", JSON.stringify(datos));
+            localStorage.setItem("paciente", JSON.stringify(datos));
             modal.close();
 
-            console.log("Rol recibido:", datos.rol);
 
 
             if (datos.rol === "admin") {
@@ -64,7 +63,7 @@ const linkYo = document.getElementById("linkYo");
 
 if (linkYo) {
     linkYo.addEventListener("click", (e) => {
-        const usuario = usuarioLoggeado();
+        const usuario = usuarioLogueado();
 
         if (usuario?.rol === "admin") {
             e.preventDefault();
@@ -91,7 +90,7 @@ if (botonCerrar) {
 // páginas que solo puede ver el admin
 const PAGINAS_ADMIN = ["/admin.html", "/gestion_usuarios.html", "/gestion_turnos.html"];
 
-const usuarioActual = usuarioLoggeado();
+const usuarioActual = usuarioLogueado();
 const enPaginaAdmin = PAGINAS_ADMIN.some((p) =>
     window.location.pathname.endsWith(p)
 );

@@ -1,4 +1,4 @@
-export async function agregarPaciente(
+export async function crearPaciente(
     dni, contra, nombre, apellido,
     fechaDeNacimiento, historiaClinica,
     idMensaje = "mensajeRegistro",
@@ -72,5 +72,5 @@ formulario?.addEventListener("submit", (event) => {
         return;
     }
 
-    agregarPaciente(dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica);
+    crearPaciente(dni, contra, nombre, apellido, fechaDeNacimiento, historiaClinica);
 })

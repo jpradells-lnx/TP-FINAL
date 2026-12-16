@@ -70,7 +70,7 @@ export async function reservarTurno({ idPaciente, idEspecialidad, idMedico, idTu
     return result.rows[0];
 }
 
-export async function eliminarTurno({idTurno}){
+export async function cancelarTurno({idTurno}){
     const result = await db.query(`UPDATE turnos SET estado = 'libre', paciente_asociado = NULL WHERE id = $1 AND estado = 'reservado' RETURNING *`,[idTurno]);
     return result.rows[0];
 }
@@ -94,7 +94,7 @@ export async function getTurnosAdmin() {
 }
 
 // Crea un turno libre. Devuelve undefined si el médico ya tiene un turno en esa fecha y hora.
-export async function agregarTurno({ idMedico, fecha, hora }) {
+export async function crearTurno({ idMedico, fecha, hora }) {
     const result = await db.query(`
         INSERT INTO turnos (hora, fecha, estado, medico_asociado)
         SELECT $1, $2, 'libre', $3
@@ -119,7 +119,7 @@ export async function getTurno(idTurno) {
 
 // Cambia fecha y hora de un turno. Devuelve undefined si no existe
 // o si el médico ya tiene otro turno en esa fecha y hora.
-export async function editarTurno({ idTurno, fecha, hora }) {
+export async function actualizarTurno({ idTurno, fecha, hora }) {
     const result = await db.query(`
         UPDATE turnos t
         SET fecha = $2, hora = $3
